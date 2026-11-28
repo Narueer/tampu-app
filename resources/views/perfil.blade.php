@@ -51,7 +51,7 @@
                     @if ($usuario->rol === 'estudiante')
                         <div>
                             <label for="procedencia">¿De dónde eres?</label>
-                            <input type="text" id="procedencia" name="procedencia" value="{{ old('procedencia', $usuario->procedencia) }}" maxlength="60">
+                            <input type="text" id="procedencia" name="procedencia" value="{{ old('procedencia', $usuario->procedencia) }}" maxlength="60" data-lugar data-titulo="¿De dónde eres?">
                         </div>
                     @endif
                 </div>

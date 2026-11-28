@@ -14,7 +14,7 @@
 
         <form class="barra-filtros" action="{{ route('trabajos.index') }}" method="GET">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Buscar: barista, inglés, cocina..." aria-label="Buscar">
-            <select name="distrito" aria-label="Distrito">
+            <select name="distrito" aria-label="Distrito" data-buscable data-titulo="¿En qué distrito?" data-icono="bi-geo-alt">
                 <option value="">Todos los distritos</option>
                 @foreach ($distritos as $d)
                     <option @selected(request('distrito') === $d)>{{ $d }}</option>

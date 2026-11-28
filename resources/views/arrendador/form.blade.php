@@ -27,7 +27,7 @@
             <div class="fila">
                 <div>
                     <label for="distrito">Distrito</label>
-                    <select id="distrito" name="distrito" required>
+                    <select id="distrito" name="distrito" required data-buscable data-titulo="¿En qué distrito está el cuarto?">
                         @foreach ($distritos as $d)
                             <option @selected(old('distrito', $habitacion->distrito) === $d)>{{ $d }}</option>
                         @endforeach

@@ -49,12 +49,28 @@ const CAPTURAS = [
   ['adm-reportes', 'admin', '/admin/reportes', null],
   ['adm-seguridad', 'admin', '/admin/seguridad', null],
   ['perfil', 'estudiante', '/perfil', null],
+  // funciones nuevas
+  ['lugar', null, '/registro', '.lugar-hoja', async (p) => { await p.click('#procedencia_elegir'); await p.waitForTimeout(900); await p.click('.lugar-item:has-text("Cusco")'); await p.waitForTimeout(400); }],
+  ['est-planificador', 'estudiante', '/calendario', null, async (p) => { await p.waitForTimeout(1200); }],
+  ['est-plan-lado', 'estudiante', '/calendario', '.plan-lado', async (p) => { await p.waitForTimeout(1200); }],
+  ['alerta', 'estudiante', '/habitaciones?distrito=Wanchaq&precio_max=450', '.alerta-busqueda'],
+  ['alertas', 'estudiante', '/estudiante/favoritos', '.alertas-caja'],
+  ['comparar', 'estudiante', '/habitaciones/comparar?ids=1,2,3', null, async (p) => { await p.evaluate(() => window.scrollTo(0, 120)); }],
+  ['roomies', 'estudiante', '/roomies', null, async (p) => { await p.evaluate(() => window.scrollTo(0, 150)); }],
+  ['est-recibos', 'estudiante', '/estudiante', '#misRecibos'],
+  ['contrato', 'estudiante', '/contrato/3', '.contrato-form'],
+  // CODIGO_DOC = código de un documento real de la base local (lo pasa quien genera las guías)
+  ['verificar', null, '/v/' + (process.env.CODIGO_DOC || 'TMP-X'), '.verificar-tarjeta'],
+  ['arr-recibos', 'arrendador', '/arrendador/recibos', null],
+  ['arr-estadisticas', 'arrendador', '/arrendador/estadisticas', null, async (p) => { await p.evaluate(() => window.scrollTo(0, 200)); }],
+  ['adm-documentos', 'admin', '/admin/documentos', null],
 ];
 
 async function capturar(b) {
   const sesiones = {};
   for (const [nombre, cuenta, url, elemento, preparar] of CAPTURAS) {
-    if (process.env.SOLO_PDF && fs.existsSync(CAPT + nombre + '.jpg')) continue;
+    // FALTANTES=1: solo toma las capturas que todavía no existen
+    if ((process.env.SOLO_PDF || process.env.FALTANTES) && fs.existsSync(CAPT + nombre + '.jpg')) continue;
     if (!sesiones[cuenta || 'visita']) {
       const c = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 });
       await rutas(c);
@@ -130,10 +146,11 @@ const BLOQUES = {
     `<div class="dos">${pasos([
       'Entra a <b>tampu.onrender.com</b> y toca <b>Iniciar sesión → Crear cuenta</b>.',
       'Elige qué eres: <b>estudiante</b>, <b>arrendador</b> (alquilas cuartos) o <b>empleador</b> (ofreces trabajo).',
-      'Pon tu nombre, tu correo y una contraseña. También puedes entrar con <b>Google</b> o <b>Microsoft</b>.',
+      'Pon tu nombre, tu correo y una contraseña. En <b>¿De dónde vienes?</b> no escribes: buscas tu distrito o eliges región, provincia y distrito.',
       'Revisa tu correo: te llega un <b>código</b> para confirmar que es tuyo.',
       'Si eres arrendador o empleador, sube una foto de tu <b>DNI o RUC</b>. El administrador la revisa y te avisa.'])}
     ${captura('registro', 'El formulario de registro.')}</div>
+    <div class="dos">${captura('lugar', '¿De dónde vienes?: busca o elige tu región, provincia y distrito.')}${consejo('En <b>¿De dónde vienes?</b> escribe las primeras letras de tu distrito («sicu», «juliac») y elige de la lista. También puedes ir por región → provincia → distrito.', 'dato')}</div>
     ${consejo('Si eres estudiante y entras con el correo de tu universidad (por ejemplo <b>@unsaac.edu.pe</b>), tu cuenta queda como <b>estudiante verificado</b> y los arrendadores confían más en ti.')}`),
 
   buscar: (n) => capitulo(n, C[1], 'Busca tu cuarto', 'Filtra por lo que de verdad te importa: dónde, cuánto y cómo.',
@@ -208,12 +225,62 @@ const BLOQUES = {
     ${pasos(['En <b>Postulaciones</b> ves quién se interesó en cada oferta.', 'Acepta o rechaza: el estudiante recibe el aviso al momento.',
       'Si lo aceptas, el turno aparece en su calendario y pueden hablar por <b>Mensajes</b>.'])}`),
 
+  planificador: (n) => capitulo(n, C[2], 'Tu planificador: la semana en orden', 'Clases, trabajo, visitas, exámenes y pagos en un solo calendario, con avisos.',
+    `${captura('est-planificador', 'Mi planificador: tus clases (verde), tus turnos de trabajo, tus visitas y lo que anotaste tú.')}
+    <div class="dos">${pasos(['Abre <b>Planificador</b> en tu panel. Tus clases, turnos y visitas ya aparecen solos.',
+      'Toca <b>Examen</b>, <b>Entrega</b>, <b>Pago</b>, <b>Estudio</b> o <b>Personal</b>, o toca o arrastra sobre el calendario para crearlo en esa hora.',
+      'Si algo cambia de día, <b>arrástralo</b>. Tócalo para editarlo o borrarlo.',
+      'Con <b>Armar mi semana</b>, TAMPU pone bloques de estudio en tus turnos libres (los de rayitas). Si tienes examen, se llaman «Estudiar para…».',
+      'Marca con el check lo que ya hiciste. Con <b>Llevar a mi celular</b> lo pasas a Google Calendar.'])}
+    ${captura('est-plan-lado', 'Agregar con un toque, resumen de la semana y lo que viene en 14 días.')}</div>
+    ${consejo('Te avisamos <b>un día antes</b> de cada examen, entrega o pago por la campanita y por correo. Y cada <b>domingo a las 6 p. m.</b> te llega el plan de tu semana.', 'dato')}`),
+
+  alertasComparar: (n) => capitulo(n, C[5], 'Alertas y comparar cuartos', 'Que TAMPU busque por ti, y decide con todo a la vista.',
+    `<div class="dos">${pasos(['En <b>Habitaciones</b> elige tus filtros (distrito, precio, tipo).', 'Si no hay lo que buscas, toca <b>Avisarme de cuartos así</b>.',
+      'Cuando publiquen un cuarto que coincida, te llega un aviso a la campanita y al correo.', 'Tus alertas están en <b>Favoritos y alertas</b>; puedes tener hasta 5 y borrarlas cuando quieras.'])}
+    <div>${captura('alerta', 'Guarda tu búsqueda como alerta.')}${captura('alertas', 'Tus alertas activas.')}</div></div>
+    <div class="dos">${pasos(['Toca <b>Comparar</b> en 2 o 3 tarjetas de cuartos.', 'Abajo aparece una barra: toca <b>Comparar 3 cuartos</b>.',
+      'Mira precio, tamaño, baño, garantía, reseñas, <b>minutos a tu universidad</b> y servicios. Lo mejor sale en verde.'])}
+    ${captura('comparar', 'Comparar: hasta 3 cuartos lado a lado, con lo mejor de cada fila en verde.')}</div>`),
+
+  roomies: (n) => capitulo(n, C[6], 'Encuentra tu roomie', 'Compartir cuarto o depa sale más barato, y en buena compañía.',
+    `${captura('roomies', 'Roomies: estudiantes que buscan con quién vivir, con su % de afinidad contigo.', 'angosta')}
+    ${pasos(['Abre <b>Roomies</b> y toca <b>Crear perfil</b>.', 'Cuenta qué buscas: con quién buscar cuarto, o si ya tienes uno y buscas con quién compartir.',
+      'Elige tu universidad, cuánto pagarías por tu parte, los distritos y <b>cómo eres para convivir</b> (tranquilo, madrugador, no fumas…).',
+      'Mira los perfiles: el <b>% de afinidad</b> te dice qué tanto coinciden, y lo que tienen en común sale en verde.', 'Toca <b>Escribirle</b> y conversen por el chat de TAMPU.'])}
+    ${consejo('Tu celular y tu apellido completo nunca se muestran. Antes de decidir, conózcanse en un lugar público, visiten juntos el cuarto y pongan por escrito cómo dividen el alquiler y los servicios.', 'ojo')}`),
+
+  documentos: (n) => capitulo(n, C[3], 'Contrato, recibos y documentos con QR', 'Papeles claros para los dos, y fáciles de comprobar.',
+    `<div class="dos">${pasos(['Cuando el arrendador acepta tu visita, en tu panel aparece <b>Contrato</b>.',
+      'Llena el plazo, la renta, el día de pago, la garantía, qué incluye y las reglas de la casa. Mejor si lo hacen juntos.',
+      'Toca <b>Generar contrato en PDF</b>: impriman dos copias, fírmenlo y pongan su huella.',
+      'Cada vez que pagues, el arrendador registra el pago y te llega el <b>recibo en PDF</b>. Están en <b>Mi panel → Mis recibos de pago</b>.'])}
+    ${captura('contrato', 'El formulario del contrato modelo.')}</div>
+    <div class="dos">${captura('est-recibos', 'Tus recibos de pago, siempre a mano.')}${captura('verificar', 'Al escanear el QR: si el documento es auténtico y sigue vigente.')}</div>
+    ${consejo('Las constancias, los recibos y los contratos de TAMPU tienen un <b>código QR</b>. Escanéalo con la cámara: si dice «Este código no existe», el documento puede ser falso.', 'dato')}`),
+
+  arrendadorRecibos: (n) => capitulo(n, C[5], 'Inquilinos, contrato y recibos', 'Lleva tus cobros en orden y dale respaldo a tus inquilinos.',
+    `${captura('arr-recibos', 'Inquilinos y recibos: tus inquilinos, lo cobrado este mes y los recibos emitidos.')}
+    ${pasos(['En <b>Inquilinos y recibos</b> ves a cada estudiante cuya visita aceptaste.', 'Toca <b>Registrar pago</b>: monto, fecha, concepto y cómo te pagó (efectivo, Yape, Plin o transferencia).',
+      'Toca <b>Emitir recibo</b>: el estudiante lo recibe al instante, en PDF y con QR.', 'Si te equivocaste, toca <b>Anular</b>: su QR dirá que ya no es válido.',
+      'Con <b>Contrato</b> arman un contrato modelo con el plazo, la renta, la garantía y las reglas de tu casa.'])}`),
+
+  arrendadorEstadisticas: (n) => capitulo(n, C[2], 'Estadísticas de tus cuartos', 'Sabe cuántos ven tus cuartos y qué mejorar.',
+    `${captura('arr-estadisticas', 'Vistas por día, favoritos, solicitudes y consejos para cada cuarto.')}
+    ${pasos(['Abre <b>Estadísticas</b>: ves los últimos 30 días de cada cuarto.', 'Mira cuántas personas lo <b>vieron</b>, lo <b>guardaron</b> y <b>pidieron visita</b>.',
+      'Compara tu precio con el <b>promedio de cuartos parecidos</b> en tu distrito.', 'Sigue los <b>consejos</b>: más fotos, revisar el precio o responder las solicitudes pendientes.'])}`),
+
   admin: (n) => capitulo(n, C[0], 'Cuida TAMPU', 'El administrador mantiene la confianza de todos.',
     `${captura('adm-panel', 'Panel del administrador: cómo va TAMPU de un vistazo.')}
     ${pasos(['En <b>Usuarios</b> revisa el DNI o RUC de las cuentas nuevas y márcalas como verificadas (o rechaza con motivo).',
       'Filtra por nombre, fechas, tipo de cuenta o estado.', 'En <b>Reportes</b> revisa los avisos de cuartos o fotos falsas: descarta o suspende la cuenta.',
-      'En <b>Contacto</b> responde los mensajes del formulario.', 'En <b>Seguridad</b> revisa los inicios de sesión, los bloqueos y los intentos sospechosos.'])}
-    <div class="dos">${captura('adm-usuarios', 'Usuarios: verificación y filtros.')}${captura('adm-seguridad', 'Bitácora de seguridad.')}</div>`),
+      'En <b>Contacto</b> responde los mensajes del formulario.', 'En <b>Seguridad</b> revisa los inicios de sesión, los bloqueos y los intentos sospechosos.',
+      'En <b>Constancias</b> ves todos los documentos emitidos (constancias, recibos y contratos) y puedes <b>anularlos</b>: su QR dirá que ya no valen.',
+      'En <b>Seguridad → Copias de seguridad</b> hay una copia diaria automática; puedes crear una al instante, descargarla o volver a una anterior.',
+      'Solo tú puedes <b>eliminar una cuenta</b>: hay que escribir ELIMINAR y antes se guarda una copia por si acaso.'])}
+    <div class="dos">${captura('adm-usuarios', 'Usuarios: verificación y filtros.')}${captura('adm-seguridad', 'Bitácora y copias de seguridad.')}</div>
+    ${captura('adm-documentos', 'Documentos emitidos: código, quién lo descargó y cuántas veces escanearon su QR.')}
+    ${consejo('Los reportes de usuarios y las alertas de seguridad también te llegan al <b>correo de soporte</b>, para que te enteres aunque no entres al panel.', 'dato')}`),
 };
 
 const PREGUNTAS = [
@@ -222,16 +289,18 @@ const PREGUNTAS = [
   ['¿Qué hago si me piden un adelanto sin ver el cuarto?', 'No lo pagues. Pide la visita desde TAMPU y, si insisten, usa el botón Reportar.'],
   ['¿Cuándo veo el celular del arrendador?', 'Cuando acepta tu solicitud de visita. Mientras tanto, conversen por Mensajes.'],
   ['Me olvidé la contraseña', 'En Iniciar sesión toca «¿Olvidaste tu contraseña?» y te llega un enlace a tu correo.'],
+  ['¿Cómo sé si una constancia o un recibo es real?', 'Escanea su código QR. Se abre una página de TAMPU que dice si es auténtico y si sigue vigente.'],
+  ['¿Me avisan de mis exámenes y pagos?', 'Sí. Anótalos en tu Planificador y te avisamos un día antes por la campanita y el correo.'],
   ['¿Puedo usarlo en el celular?', 'Sí. Instálalo desde el navegador con «Agregar a la pantalla de inicio».'],
 ];
 
 const GUIAS = {
   estudiante: { titulo: 'Guía para estudiantes', sub: 'Encuentra tu cuarto, arma tu presupuesto y consigue trabajo sin descuidar tus clases.', img: 'img/3d/cuarto.webp', color: C[0],
     hola: 'Llegar a Cusco desde tu provincia es emocionante… y también da un poco de miedo: ¿dónde vivir?, ¿cuánto cuesta?, ¿será seguro? Hicimos TAMPU para que no lo vivas solo. En esta guía te contamos, paso a paso y sin palabras raras, cómo usarlo.',
-    bloques: ['empezar', 'buscar', 'presupuesto', 'visita', 'trabajo', 'mensajes', 'cuenta'] },
+    bloques: ['empezar', 'buscar', 'alertasComparar', 'presupuesto', 'visita', 'documentos', 'roomies', 'trabajo', 'planificador', 'mensajes', 'cuenta'] },
   arrendador: { titulo: 'Guía para arrendadores', sub: 'Publica tu cuarto gratis y alquílalo a estudiantes verificados.', img: 'img/3d/casa.webp', color: C[1],
     hola: 'Gracias por abrir tu casa a quien llega a estudiar. En TAMPU los estudiantes buscan lo mismo que tú: tranquilidad y confianza. Aquí te explicamos cómo publicar y cómo responder las visitas.',
-    bloques: ['empezar', 'arrendador', 'arrendadorSolicitudes', 'mensajes', 'cuenta'] },
+    bloques: ['empezar', 'arrendador', 'arrendadorSolicitudes', 'arrendadorRecibos', 'arrendadorEstadisticas', 'mensajes', 'cuenta'] },
   empleador: { titulo: 'Guía para empleadores', sub: 'Encuentra estudiantes cuyo horario encaja con tu negocio.', img: 'img/3d/paso-horario.webp', color: C[4],
     hola: 'Muchos estudiantes necesitan trabajar para pagar sus estudios, pero sus clases cambian cada día. TAMPU cruza tu horario con el de ellos para que solo te postulen quienes de verdad pueden cumplir.',
     bloques: ['empezar', 'empleador', 'empleadorPostulaciones', 'mensajes', 'cuenta'] },
@@ -240,7 +309,7 @@ const GUIAS = {
     bloques: ['admin', 'cuenta'] },
   general: { titulo: 'Guía del usuario', sub: 'Todo TAMPU en una guía: para estudiantes, arrendadores y empresas.', img: 'img/3d/cuarto.webp', color: C[2],
     hola: 'TAMPU es una casa de paso digital para estudiantes que llegan a Cusco: cuartos verificados cerca de su universidad y trabajos que respetan sus clases. Comparte esta guía con quien la necesite: está escrita para que cualquiera la entienda en pocos minutos.',
-    bloques: ['empezar', 'buscar', 'presupuesto', 'visita', 'trabajo', 'mensajes', 'arrendador', 'arrendadorSolicitudes', 'empleador', 'empleadorPostulaciones', 'cuenta'] },
+    bloques: ['empezar', 'buscar', 'alertasComparar', 'presupuesto', 'visita', 'documentos', 'roomies', 'trabajo', 'planificador', 'mensajes', 'arrendador', 'arrendadorSolicitudes', 'arrendadorRecibos', 'arrendadorEstadisticas', 'empleador', 'empleadorPostulaciones', 'cuenta'] },
 };
 
 const CSS = `

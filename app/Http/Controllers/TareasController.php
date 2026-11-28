@@ -25,7 +25,7 @@ class TareasController extends Controller
 
         $ahora = now('America/Lima');
         $hecho = [];
-        foreach (['recordatorios', 'resumenSemanal', 'respaldo'] as $tarea) {
+        foreach (['alertasCuartos', 'recordatorios', 'resumenSemanal', 'respaldo'] as $tarea) {
             try {
                 $hecho[$tarea] = $this->$tarea($ahora);
             } catch (\Throwable $e) {
@@ -35,6 +35,35 @@ class TareasController extends Controller
         }
 
         return response()->json(['ok' => true, 'hora' => $ahora->format('Y-m-d H:i'), 'tareas' => $hecho]);
+    }
+
+    // cuartos nuevos que coinciden con las alertas guardadas (cada vez que se llama, entre 7 am y 10 pm)
+    private function alertasCuartos(Carbon $ahora): string
+    {
+        if ($ahora->hour < 7 || $ahora->hour >= 22) {
+            return 'de noche no se avisa';
+        }
+        $ultimo = (int) \App\Models\Habitacion::max('id');
+        $enviados = 0;
+        foreach (\App\Models\AlertaCuarto::with('usuario')->where('ultimo_id', '<', $ultimo)->get() as $alerta) {
+            $u = $alerta->usuario;
+            $nuevos = $alerta->aplicar(\App\Models\Habitacion::publicadas()->where('id', '>', $alerta->ultimo_id))->orderBy('precio')->take(6)->get();
+            $alerta->update(['ultimo_id' => $ultimo]);
+            if ($nuevos->isEmpty() || ! $u || $u->suspendido) {
+                continue;
+            }
+            $lineas = $nuevos->map(fn ($h) => $h->titulo . ' — S/ ' . number_format((float) $h->precio, 0) . ' en ' . $h->distrito)->all();
+            $lineas[] = 'Recuerda: no pagues ningún adelanto antes de visitar el cuarto.';
+            Aviso::enviar($u,
+                ($nuevos->count() === 1 ? 'Nuevo cuarto: ' . $nuevos->first()->titulo : $nuevos->count() . ' cuartos nuevos') . ' (' . $alerta->descripcion() . ')',
+                $nuevos->count() === 1 ? route('habitaciones.show', $nuevos->first()) : $alerta->url(), 'bell-fill',
+                ($nuevos->count() === 1 ? 'Publicaron un cuarto' : 'Publicaron ' . $nuevos->count() . ' cuartos') . ' como buscas',
+                $lineas, 'Ver los cuartos');
+            $alerta->update(['ultimo_aviso_at' => now(), 'avisos' => $alerta->avisos + 1]);
+            $enviados++;
+        }
+
+        return "$enviados alertas";
     }
 
     // desde las 7 am: aviso de lo de hoy y mañana (exámenes, entregas y pagos), una vez por día

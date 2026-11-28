@@ -33,7 +33,8 @@
 
             <div id="campoProcedencia">
                 <label for="procedencia">¿De dónde vienes?</label>
-                <input type="text" id="procedencia" name="procedencia" value="{{ old('procedencia') }}" placeholder="Ej: Sicuani">
+                <input type="text" id="procedencia" name="procedencia" value="{{ old('procedencia') }}" maxlength="60" data-lugar>
+                <small class="ayuda">Busca tu distrito o elige región, provincia y distrito.</small>
             </div>
 
             <div id="campoDocumento" class="oculto">

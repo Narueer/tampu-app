@@ -17,7 +17,7 @@
             <form class="filtros" action="{{ route('habitaciones.index') }}" method="GET">
                 <h3>Filtros</h3>
                 <label for="distrito">Distrito</label>
-                <select id="distrito" name="distrito">
+                <select id="distrito" name="distrito" data-buscable data-titulo="Elige un distrito">
                     <option value="">Todos</option>
                     @foreach ($distritos as $d)
                         <option @selected(request('distrito') === $d)>{{ $d }}</option>
@@ -72,6 +72,23 @@
                 </div>
 
                 <p class="presu-aviso" id="presuAviso" data-calc="{{ route('calculadora') }}" hidden></p>
+
+                {{-- guardar esta búsqueda como alerta --}}
+                @auth
+                    @if (auth()->user()->rol === 'estudiante')
+                        <form class="alerta-busqueda" action="{{ route('alertas.guardar') }}" method="POST">
+                            @csrf
+                            @foreach (['distrito', 'precio_max', 'tipo', 'cerca_de'] as $f)
+                                @if (request()->filled($f))<input type="hidden" name="{{ $f }}" value="{{ request($f) }}">@endif
+                            @endforeach
+                            <i class="bi bi-bell"></i>
+                            <span>¿No encuentras lo que buscas? Te avisamos cuando publiquen un cuarto con estos filtros.</span>
+                            <button class="btn btn-chico">Avisarme de cuartos así</button>
+                        </form>
+                    @endif
+                @else
+                    <p class="alerta-busqueda"><i class="bi bi-bell"></i><span>¿No encuentras lo que buscas? <a href="{{ route('registro') }}">Crea tu cuenta</a> y te avisamos cuando publiquen un cuarto así.</span></p>
+                @endauth
                 <div class="barra-resultados">
                     <p id="total">{{ $habitaciones->total() }} habitación(es) encontrada(s)</p>
                     <div class="cambiar-vista" role="group" aria-label="Forma de ver">

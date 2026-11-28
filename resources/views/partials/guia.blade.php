@@ -22,6 +22,35 @@
             ['.filtros', 'Filtra a tu medida', 'Distrito, precio máximo, tipo de cuarto y cerca de qué universidad. Toca Filtrar para ver los resultados.'],
             ['.chips-filtro', 'Cambia de distrito rápido', 'Con estos botones saltas de un distrito a otro sin volver a llenar los filtros.'],
             ['#mapa', 'Míralos en el mapa', 'Pasa el mouse sobre un punto para ver el precio, y tócalo para abrir el cuarto.'],
+            ['.alerta-busqueda', 'Que te avisen', '¿No hay lo que buscas? Toca «Avisarme de cuartos así» y te escribimos apenas publiquen uno con estos filtros.'],
+            ['.btn-comparar', 'Compara antes de decidir', 'Toca «Comparar» en 2 o 3 cuartos y los verás lado a lado: precio, tamaño, servicios y minutos a tu universidad.'],
+        ],
+        'calendario' => [
+            [null, 'Tu planificador', 'Aquí están tus clases, tus turnos de trabajo y tus visitas. Anota también tus exámenes, entregas y pagos.'],
+            ['.plan-rapidos', 'Agrega con un toque', 'Elige Examen, Entrega, Pago, Estudio o Personal. También puedes tocar o arrastrar sobre el calendario.'],
+            ['.plan-armar', 'Armar mi semana', 'Ponemos bloques de estudio en tus turnos libres. Si tienes examen, te ayudamos a prepararte.'],
+            ['#planLista', 'Lo que viene', 'Tus próximos 14 días. Marca con el check lo que ya hiciste. Te avisamos un día antes de cada examen o pago.'],
+            ['.plan-exportar', 'Llévalo en tu celular', 'Descarga tu planificador y ábrelo en Google Calendar o en el calendario de tu celular.'],
+        ],
+        'roomies.index' => [
+            [null, 'Encuentra tu roomie', 'Compartir cuarto o depa sale más barato. Aquí ves a otros estudiantes que buscan con quién vivir.'],
+            ['.roomies-mio', 'Tu perfil', 'Crea o edita tu perfil: universidad, presupuesto, distritos y cómo eres para convivir.'],
+            ['.roomie-afinidad', 'La afinidad', 'Qué tanto coinciden en universidad, zona, presupuesto y forma de vivir. Lo que tienen en común sale en verde.'],
+            ['.roomie-accion', 'Escríbele', 'Conversan por el chat de TAMPU, sin dar tu número. Antes de decidir, conózcanse en un lugar público.'],
+        ],
+        'estudiante.favoritos' => [
+            ['.alertas-caja', 'Tus alertas', 'Las búsquedas que guardaste. Te avisamos cuando publiquen un cuarto que coincida.'],
+        ],
+        'arrendador.recibos' => [
+            [null, 'Inquilinos y recibos', 'Aquí registras los pagos de tus inquilinos y generas el contrato.'],
+            ['.registrar-pago', 'Registra un pago', 'Pon el monto, la fecha y cómo te pagó. El estudiante recibe al instante su recibo en PDF con QR.'],
+            ['.inquilino-acciones .btn-borde', 'Contrato modelo', 'Completa plazo, renta y garantía, y TAMPU arma un contrato simple para imprimir y firmar.'],
+            ['.recibos-total', 'Lo cobrado', 'La suma de los recibos de este mes.'],
+        ],
+        'arrendador.estadisticas' => [
+            ['.est-kpis', 'Cómo les va', 'Vistas, favoritos y solicitudes de tus cuartos en los últimos 30 días.'],
+            ['.est-grafico', 'Vistas por día', 'Cada barrita es un día. La roja es hoy.'],
+            ['.est-consejos', 'Consejos', 'Ideas para alquilar más rápido según cómo le va a cada cuarto.'],
         ],
         'calculadora' => [
             ['.presu-ingreso', 'Lo que recibes', 'Pon cuánto te mandan o ganas, al mes o a la semana.'],
@@ -43,7 +72,8 @@
             [null, '¡Bienvenido, ' . $nombre . '!', 'Este es tu panel. Te muestro lo importante en cuatro pasos.'],
             ['.kpis', 'Tu resumen', 'Visitas que pediste, cuántas te aceptaron, tus postulaciones y tus favoritos.'],
             ['.horario', 'Tu horario de clases', 'Marca los turnos en los que tienes clase y toca Guardar. Así en Trabajos solo verás ofertas que encajan contigo.'],
-            ['#misVisitas', 'Tus visitas', 'Cuando el arrendador acepta, aquí aparece su celular y puedes descargar tu constancia.'],
+            ['#misVisitas', 'Tus visitas', 'Cuando el arrendador acepta, aquí aparece su celular y puedes descargar tu constancia y el contrato modelo.'],
+            ['#misRecibos', 'Tus recibos', 'Cada pago que registra tu arrendador llega aquí en PDF, con un QR que demuestra que es real.'],
             ['#btnAsistente', 'Si te pierdes', 'Pregúntame lo que necesites o pide hablar con un asesor.'],
         ],
         'arrendador.habitaciones.index' => [
@@ -66,7 +96,7 @@
             ['.kpis', 'Los números de hoy', 'Estudiantes, cuentas verificadas, publicaciones y los reportes que faltan revisar.'],
             ['.graficos', 'Cómo va la plataforma', 'Cuartos y precio promedio por distrito, y cómo van las visitas, las postulaciones y los usuarios.'],
             ['.col-lg-8 .caja', 'Verificaciones', 'Revisa el DNI o RUC de cada arrendador o empresa y toca Verificar o Rechazar.'],
-            ['.subnav', 'Más herramientas', 'En Usuarios, Reportes, Contacto y Seguridad puedes buscar y filtrar por fechas.'],
+            ['.subnav', 'Más herramientas', 'En Usuarios, Reportes, Contacto, Constancias y Seguridad puedes buscar y filtrar por fechas. En Seguridad están las copias de seguridad.'],
         ],
     ];
     $pasos = $guias[$ruta] ?? null;

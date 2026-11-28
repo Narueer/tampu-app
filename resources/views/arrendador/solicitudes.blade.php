@@ -40,6 +40,8 @@
                                     </form>
                                 @elseif ($s->estado === 'aceptada')
                                     <a href="{{ route('constancia.visita', $s) }}" class="btn btn-borde btn-chico"><i class="bi bi-file-earmark-pdf"></i> Constancia</a>
+                                    <a href="{{ route('contrato', $s) }}" class="btn btn-borde btn-chico"><i class="bi bi-file-earmark-text"></i> Contrato</a>
+                                    <a href="{{ route('arrendador.recibos') }}" class="btn btn-borde btn-chico"><i class="bi bi-receipt"></i> Recibos</a>
                                 @else
                                     <span class="texto-suave">Respondida</span>
                                 @endif

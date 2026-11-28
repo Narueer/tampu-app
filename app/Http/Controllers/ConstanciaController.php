@@ -76,7 +76,8 @@ class ConstanciaController extends Controller
             // del estudiante solo el primer nombre y la inicial; el DNI con asteriscos
             $partes = preg_split('/\s+/', trim($d['estudiante'] ?? ''));
             $datos = [
-                'tipo' => $documento->tipo === 'visita' ? 'Visita aceptada' : 'Postulación aceptada',
+                'tipo' => ['visita' => 'Visita aceptada', 'postulacion' => 'Postulación aceptada', 'recibo' => 'Recibo de pago', 'contrato' => 'Contrato de alquiler'][$documento->tipo] ?? 'Documento',
+                'clase' => $documento->tipo,
                 'nombre' => $partes[0] . (isset($partes[1]) ? ' ' . mb_substr($partes[1], 0, 1) . '.' : ''),
                 'dni' => isset($d['dni']) ? '••••' . substr($d['dni'], -4) : '—',
                 'que' => $d['que'] ?? '—',
@@ -127,7 +128,12 @@ class ConstanciaController extends Controller
 
     private function sigueAceptada(Documento $documento): bool
     {
-        $modelo = $documento->tipo === 'visita' ? Solicitud::find($documento->referencia_id) : Postulacion::find($documento->referencia_id);
+        if ($documento->tipo === 'recibo') {
+            $recibo = \App\Models\Recibo::find($documento->referencia_id);
+
+            return $recibo && ! $recibo->anulado_at;
+        }
+        $modelo = in_array($documento->tipo, ['visita', 'contrato']) ? Solicitud::find($documento->referencia_id) : Postulacion::find($documento->referencia_id);
 
         return $modelo && $modelo->estado === 'aceptada';
     }

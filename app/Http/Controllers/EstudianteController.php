@@ -17,7 +17,9 @@ class EstudianteController extends Controller
         $postulaciones = $usuario->postulaciones()->with('trabajo.empleador', 'trabajo.horarios')->latest()->get();
         $marcados = $usuario->horarios->map(fn ($h) => $h->dia . '-' . $h->turno)->all();
 
-        return view('estudiante.panel', compact('solicitudes', 'postulaciones', 'marcados'));
+        $recibos = \App\Models\Recibo::with('habitacion', 'arrendador')->where('estudiante_id', $usuario->id)->latest('pagado_el')->take(12)->get();
+
+        return view('estudiante.panel', compact('solicitudes', 'postulaciones', 'marcados', 'recibos'));
     }
 
     public function guardarHorario(Request $request)
@@ -164,6 +166,8 @@ class EstudianteController extends Controller
     {
         $habitaciones = $request->user()->favoritos()->publicadas()->withAvg('resenas', 'estrellas')->withCount('fotos')->withCount(['solicitudes as confirmadas_count' => fn ($q) => $q->where('confirmacion', 'coincide')])->get();
 
-        return view('estudiante.favoritos', compact('habitaciones'));
+        $alertas = $request->user()->alertasCuartos()->latest()->get();
+
+        return view('estudiante.favoritos', compact('habitaciones', 'alertas'));
     }
 }

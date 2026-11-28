@@ -80,7 +80,7 @@
         <form class="buscador-flotante" action="{{ route('habitaciones.index') }}" method="GET">
             <div>
                 <label for="bDistrito"><i class="bi bi-geo-alt"></i> Distrito</label>
-                <select id="bDistrito" name="distrito">
+                <select id="bDistrito" name="distrito" data-buscable data-titulo="¿En qué distrito buscas?">
                     <option value="">Todos los distritos</option>
                     @foreach ($distritos as $d)
                         <option>{{ $d }}</option>

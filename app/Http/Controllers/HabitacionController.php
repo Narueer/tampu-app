@@ -54,6 +54,7 @@ class HabitacionController extends Controller
 
         $habitacion->load('resenas.estudiante', 'fotos');
         $usuario = auth()->user();
+        $this->contarVista($habitacion, $usuario);
         $yaSolicito = false;
         $puedeResenar = false;
         $miResena = null;
@@ -93,5 +94,43 @@ class HabitacionController extends Controller
         }
 
         return $usuario->favoritos()->pluck('habitaciones.id')->all();
+    }
+
+    // una vista por persona y por día (no cuenta al dueño)
+    private function contarVista(Habitacion $habitacion, $usuario): void
+    {
+        if ($usuario && $usuario->id === $habitacion->usuario_id) {
+            return;
+        }
+        $clave = 'visto-' . $habitacion->id . '-' . now()->toDateString();
+        if (session()->has($clave) || preg_match('/bot|crawl|spider|preview/i', (string) request()->userAgent())) {
+            return;
+        }
+        session()->put($clave, 1);
+        $hoy = now('America/Lima')->toDateString();
+        try {
+            $filas = \Illuminate\Support\Facades\DB::table('habitacion_vistas')->where('habitacion_id', $habitacion->id)->where('fecha', $hoy)->increment('vistas');
+            if (! $filas) {
+                \Illuminate\Support\Facades\DB::table('habitacion_vistas')->insertOrIgnore(['habitacion_id' => $habitacion->id, 'fecha' => $hoy, 'vistas' => 1]);
+            }
+        } catch (\Throwable $e) {
+            report($e);   // las estadísticas nunca deben romper la página
+        }
+    }
+
+    // comparar 2 o 3 cuartos lado a lado
+    public function comparar(Request $request)
+    {
+        $ids = collect(explode(',', (string) $request->query('ids')))->map(fn ($i) => (int) $i)->filter()->unique()->take(3);
+        $cuartos = Habitacion::publicadas()->with('arrendador', 'fotos')->withAvg('resenas', 'estrellas')->withCount('resenas')
+            ->withCount(['solicitudes as confirmadas_count' => fn ($q) => $q->where('confirmacion', 'coincide')])
+            ->whereIn('id', $ids)->get()->sortBy(fn ($h) => $ids->search($h->id))->values();
+
+        // servicios de todos, para hacer la tabla de ✓ y ✗
+        $servicios = $cuartos->flatMap(fn ($h) => $h->listaServicios())->unique()->values();
+        $minPrecio = $cuartos->min('precio');
+        $maxEstrellas = $cuartos->max('resenas_avg_estrellas');
+
+        return view('habitaciones.comparar', compact('cuartos', 'servicios', 'minPrecio', 'maxEstrellas'));
     }
 }

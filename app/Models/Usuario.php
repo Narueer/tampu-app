@@ -65,6 +65,16 @@ class Usuario extends Authenticatable
         return $this->hasMany(Actividad::class);
     }
 
+    public function alertasCuartos()
+    {
+        return $this->hasMany(AlertaCuarto::class);
+    }
+
+    public function perfilRoomie()
+    {
+        return $this->hasOne(PerfilRoomie::class);
+    }
+
     public function solicitudes()
     {
         return $this->hasMany(Solicitud::class);

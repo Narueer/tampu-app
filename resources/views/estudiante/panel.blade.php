@@ -59,6 +59,7 @@
                                 <td class="acciones">
                                     @if ($s->estado === 'aceptada')
                                         <a href="{{ route('constancia.visita', $s) }}" class="btn btn-borde btn-chico"><i class="bi bi-file-earmark-pdf"></i> Constancia</a>
+                                        <a href="{{ route('contrato', $s) }}" class="btn btn-borde btn-chico"><i class="bi bi-file-earmark-text"></i> Contrato</a>
                                         @if ($s->fecha_visita->isPast() || $s->fecha_visita->isToday())
                                             <a href="{{ route('habitaciones.show', $s->habitacion) }}#resenas" class="btn btn-borde btn-chico"><i class="bi bi-star"></i> Reseña</a>
                                         @endif
@@ -81,6 +82,23 @@
                 </div>
             @endif
         </div>
+
+        @if ($recibos->isNotEmpty())
+            <div class="caja" id="misRecibos">
+                <h2><i class="bi bi-receipt"></i> Mis recibos de pago</h2>
+                <p class="texto-suave">Cada recibo tiene un QR para comprobar que es auténtico. Guárdalos: son tu respaldo.</p>
+                <ul class="lista-recibos">
+                    @foreach ($recibos as $r)
+                        <li class="{{ $r->anulado_at ? 'anulado' : '' }}">
+                            <span class="lr-icono"><i class="bi bi-receipt"></i></span>
+                            <span class="lr-texto"><b>{{ $r->concepto }}</b><small>{{ $r->habitacion->titulo }} · {{ $r->pagado_el->format('d/m/Y') }} · {{ \App\Models\Recibo::METODOS[$r->metodo] ?? '' }}{{ $r->anulado_at ? ' · ANULADO' : '' }}</small></span>
+                            <b class="lr-monto">S/ {{ number_format((float) $r->monto, 2) }}</b>
+                            <a href="{{ route('recibos.pdf', $r) }}" class="btn btn-borde btn-chico"><i class="bi bi-download"></i> PDF</a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         <div class="caja">
             <h2><i class="bi bi-briefcase"></i> Mis postulaciones</h2>

@@ -92,8 +92,22 @@ class ChatbotController extends Controller
             'Tres reglas de oro: 1) nunca pagues adelanto sin ver el cuarto, 2) desconfía de precios muy bajos o de quien te apura ("quedan pocos"), 3) pide recibo o contrato. En TAMPU solo publican personas con DNI o RUC revisado y puedes usar el botón "Reportar" si algo te parece raro.'],
         'visita' => [['que revisar', 'que debo ver', 'que preguntar', 'al visitar', 'en la visita', 'checklist'],
             'En la visita revisa: que el agua caliente funcione, la presión del agua, la señal de wifi y de celular, si entra luz natural, las cerraduras, la humedad en paredes, el ruido de la calle y cuánto demoras a tu universidad. Pregunta qué incluye el precio (luz, agua, internet) y las reglas de la casa.'],
-        'contrato' => [['contrato', 'garantia', 'recibo', 'deposito', 'mes adelantado'],
-            'Lo normal en Cusco es pagar un mes adelantado y un mes de garantía, que te devuelven al salir si dejas todo en buen estado. Pide siempre recibo o un contrato simple con el precio, qué servicios incluye, la fecha de pago y las condiciones para devolver la garantía.'],
+        'roomie' => [['roomie', 'rumi', 'companero de cuarto', 'compañero de cuarto', 'companera de cuarto', 'compartir cuarto', 'compartir depa', 'con quien vivir', 'busco companero', 'compartir el alquiler'],
+            'En "Roomies" (desde tu panel de estudiante) creas tu perfil: universidad, presupuesto, distritos y cómo eres para convivir. Ves a otros estudiantes con su % de afinidad y les escribes por el chat, sin dar tu número.',
+            [['texto' => 'Buscar roomie', 'ruta' => 'roomies.index']]],
+        'recibo' => [['recibo', 'comprobante', 'boleta', 'me pago', 'registrar pago', 'constancia de pago'],
+            'El arrendador registra cada pago en "Inquilinos y recibos" y al estudiante le llega su recibo en PDF con un QR para comprobar que es real. Los estudiantes los encuentran en "Mi panel" → "Mis recibos de pago".'],
+        'contrato' => [['contrato', 'garantia', 'deposito', 'mes adelantado'],
+            'Lo normal en Cusco es pagar un mes adelantado y un mes de garantía, que te devuelven al salir si dejas todo en buen estado. Cuando el arrendador acepta tu visita, en tu panel aparece el botón "Contrato": TAMPU arma un contrato modelo en PDF con el precio, el plazo, la garantía y las reglas, listo para imprimir y firmar.'],
+        'qr' => [['qr', 'es real la constancia', 'constancia es real', 'recibo es real', 'contrato es real', 'es falsa', 'es falso', 'constancia falsa', 'recibo falso', 'verificar documento', 'verificar constancia', 'autentic'],
+            'Cada constancia, recibo y contrato de TAMPU tiene un código QR y un código único. Al escanearlo con la cámara se abre una página que dice si es auténtico y si sigue vigente. Si dice "no existe", el documento puede ser falso.'],
+        'comparar' => [['comparar', 'compararlos', 'cual es mejor', 'cual me conviene', 'lado a lado', 'diferencia entre'],
+            'En Habitaciones toca "Comparar" en 2 o 3 cuartos y luego el botón de abajo. Verás lado a lado el precio, el tamaño, la garantía, los servicios y cuántos minutos demoras a cada universidad, con lo mejor marcado en verde.',
+            [['texto' => 'Ver habitaciones', 'ruta' => 'habitaciones.index']]],
+        'alerta' => [['alerta', 'avisame', 'avísame', 'aviseme', 'notificame', 'cuando haya', 'cuando publiquen', 'cuarto nuevo', 'nuevos cuartos'],
+            'En Habitaciones elige tus filtros (distrito, precio, tipo) y toca "Avisarme de cuartos así". Cuando alguien publique un cuarto que coincida, te llega un aviso a la campanita y al correo. Las ves en "Favoritos y alertas".'],
+        'estadisticas' => [['estadistica', 'cuantas personas vieron', 'cuantos vieron', 'visitas de mi cuarto', 'vistas'],
+            'Si eres arrendador, en "Estadísticas" ves cuántas personas vieron cada cuarto en los últimos 30 días, cuántos lo guardaron, cuántos pidieron visita y consejos para alquilarlo más rápido.'],
         'verificar' => [['verific', 'documento', 'ruc', 'insignia', 'sello'],
             'Arrendadores y empresas suben su DNI o RUC al registrarse. El administrador lo revisa y, cuando los verifica, aparece el sello "Verificado" y recién pueden publicar.'],
         'registro' => [['registr', 'crear cuenta', 'cuenta nueva', 'inscribir'],
@@ -119,8 +133,9 @@ class ChatbotController extends Controller
             'Dentro de cada habitación o trabajo está el botón "Reportar". El administrador lo revisa y puede suspender la cuenta y ocultar sus publicaciones.'],
         'favoritos' => [['favorit', 'guardar', 'corazon'],
             'Toca el corazón en una habitación para guardarla. Las encuentras en "Favoritos" desde tu panel.'],
-        'calendario' => [['calendario', 'agenda'],
-            'En tu panel está el Calendario: ves juntos tus clases, tus turnos de trabajo aceptados y las visitas que pediste.'],
+        'calendario' => [['calendario', 'agenda', 'planificador', 'planificar', 'organizar mi semana', 'organizo mi semana', 'organizarme', 'examen', 'recordatorio', 'recuerdame'],
+            'En "Planificador" ves juntos tus clases, tus turnos de trabajo y tus visitas, y anotas tus exámenes, entregas y pagos. Te avisamos un día antes por la campanita y el correo, cada domingo te mandamos el plan de tu semana, y con "Armar mi semana" te ponemos bloques de estudio en tus horas libres.',
+            [['texto' => 'Abrir mi planificador', 'ruta' => 'calendario']]],
         'mensajes' => [['mensaje', 'chat', 'escribirle', 'contactar al', 'hablar con el dueno', 'hablar con la empresa'],
             'Dentro de cada habitación o trabajo toca "Enviar mensaje" para hablar con el arrendador o la empresa sin dar tu número.'],
         'horario' => [['horario', 'mis clases', 'compatible', 'no choque', 'no se cruce'],
@@ -191,6 +206,16 @@ class ChatbotController extends Controller
                 'usar la web', 'como funciona la app', 'como funciona la web', 'ayuda para usar', 'ensename a usar', 'explicame como usar'])
             || (preg_match('/(?<![a-z])guias?(?![a-z])/', $texto) && ! $guiaDeTrabajo)) {
             return $this->guiaPdf($request);
+        }
+
+        // funciones de TAMPU que suenan a "buscar cuarto" pero no lo son (roomies, alertas, comparar, recibos, planificador)
+        foreach (['roomie', 'recibo', 'qr', 'comparar', 'alerta', 'estadisticas', 'calendario'] as $clave) {
+            if ($clave === 'roomie' && $this->tiene($texto, ['depa con roomie', 'depa de roomie', 'departamento con roomie', 'casa con roomie'])) {
+                continue;   // ese es un tipo de cuarto: se busca normal
+            }
+            if ($this->tiene($texto, self::PREGUNTAS[$clave][0])) {
+                return $this->respuestaFaq(self::PREGUNTAS[$clave]);
+            }
         }
 
         // 3. temas especiales: qué es la página, otras ciudades, insultos, preguntas fuera de tema…

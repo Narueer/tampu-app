@@ -30,6 +30,7 @@ Route::get('/nosotros', [InicioController::class, 'nosotros'])->name('nosotros')
 Route::get('/me-alcanza', [\App\Http\Controllers\CalculadoraController::class, 'index'])->name('calculadora');
 Route::post('/me-alcanza/presupuesto', [\App\Http\Controllers\CalculadoraController::class, 'guardar'])->middleware(['auth', 'throttle:30,1'])->name('presupuesto.guardar');
 Route::get('/habitaciones', [HabitacionController::class, 'index'])->name('habitaciones.index');
+Route::get('/habitaciones/comparar', [HabitacionController::class, 'comparar'])->name('habitaciones.comparar');
 Route::get('/habitaciones/{habitacion}', [HabitacionController::class, 'show'])->name('habitaciones.show');
 Route::get('/trabajos', [TrabajoController::class, 'index'])->name('trabajos.index');
 Route::get('/trabajos/{trabajo}', [TrabajoController::class, 'show'])->whereNumber('trabajo')->name('trabajos.show');
@@ -101,6 +102,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/reportes', [ReporteController::class, 'store'])->middleware(['rol:estudiante,arrendador,empleador', 'correo'])->name('reportes.store');
 
     Route::get('/constancia/visita/{solicitud}', [ConstanciaController::class, 'visita'])->name('constancia.visita');
+    // recibos y contrato modelo (los ven el arrendador y el estudiante de esa visita)
+    Route::get('/recibos/{recibo}/pdf', [\App\Http\Controllers\ReciboController::class, 'pdf'])->name('recibos.pdf');
+    Route::get('/contrato/{solicitud}', [\App\Http\Controllers\ReciboController::class, 'contrato'])->name('contrato');
+    Route::post('/contrato/{solicitud}', [\App\Http\Controllers\ReciboController::class, 'contratoPdf'])->middleware('throttle:20,1')->name('contrato.pdf');
     Route::get('/constancia/postulacion/{postulacion}', [ConstanciaController::class, 'postulacion'])->name('constancia.postulacion');
 
     // estudiante
@@ -109,6 +114,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/estudiante/horario', [EstudianteController::class, 'guardarHorario'])
             ->name('estudiante.horario');
         Route::get('/estudiante/favoritos', [EstudianteController::class, 'favoritos'])->name('estudiante.favoritos');
+        // alertas de cuartos nuevos
+        Route::post('/alertas', [\App\Http\Controllers\AlertaController::class, 'guardar'])->middleware('throttle:20,1')->name('alertas.guardar');
+        Route::delete('/alertas/{alerta}', [\App\Http\Controllers\AlertaController::class, 'borrar'])->name('alertas.borrar');
+        // compañero de cuarto
+        Route::get('/roomies', [\App\Http\Controllers\RoomieController::class, 'index'])->name('roomies.index');
+        Route::get('/roomies/mi-perfil', [\App\Http\Controllers\RoomieController::class, 'editar'])->name('roomies.perfil');
+        Route::post('/roomies/mi-perfil', [\App\Http\Controllers\RoomieController::class, 'guardar'])->name('roomies.guardar');
+        Route::post('/roomies/pausar', [\App\Http\Controllers\RoomieController::class, 'pausar'])->name('roomies.pausar');
+        Route::post('/roomies/{perfil}/escribir', [\App\Http\Controllers\RoomieController::class, 'escribir'])->middleware(['throttle:20,1', 'correo'])->name('roomies.escribir');
         // planificador (exámenes, entregas, pagos y estudio en el calendario)
         Route::post('/planificador', [PlanificadorController::class, 'guardar'])->middleware('throttle:60,1')->name('planificador.guardar');
         Route::post('/planificador/armar-semana', [PlanificadorController::class, 'armarSemana'])->middleware('throttle:10,1')->name('planificador.armar');
@@ -135,6 +149,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('habitaciones', ArrendadorHabitacion::class)
             ->except('show')->parameters(['habitaciones' => 'habitacion']);
         Route::get('solicitudes', [ArrendadorHabitacion::class, 'solicitudes'])->name('solicitudes');
+        Route::get('estadisticas', [ArrendadorHabitacion::class, 'estadisticas'])->name('estadisticas');
+        Route::get('recibos', [\App\Http\Controllers\ReciboController::class, 'index'])->name('recibos');
+        Route::post('recibos/{solicitud}', [\App\Http\Controllers\ReciboController::class, 'guardar'])->middleware('throttle:30,1')->name('recibos.guardar');
+        Route::patch('recibos/{recibo}/anular', [\App\Http\Controllers\ReciboController::class, 'anular'])->name('recibos.anular');
         Route::patch('solicitudes/{solicitud}', [ArrendadorHabitacion::class, 'responder'])
             ->name('solicitudes.responder');
     });

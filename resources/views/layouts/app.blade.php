@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="tampu-base" content="{{ url('/') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('titulo', 'Inicio') - TAMPU</title>
     <!-- datos para Google y para cuando se comparte el enlace -->
@@ -166,6 +167,8 @@
     <script src="{{ asset('js/script.js') }}?v={{ filemtime(public_path('js/script.js')) }}"></script>
     <script src="{{ asset('js/guia.js') }}?v={{ filemtime(public_path('js/guia.js')) }}"></script>
     <script src="{{ asset('js/efectos.js') }}?v={{ filemtime(public_path('js/efectos.js')) }}"></script>
+    <script src="{{ asset('js/lugar.js') }}?v={{ filemtime(public_path('js/lugar.js')) }}" defer></script>
+    <script src="{{ asset('js/comparar.js') }}?v={{ filemtime(public_path('js/comparar.js')) }}" defer data-url="{{ route('habitaciones.comparar') }}"></script>
     @auth
         @if (auth()->user()->presupuesto)
             <script>window.TAMPU_PRESU = {!! json_encode(auth()->user()->presupuesto, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>

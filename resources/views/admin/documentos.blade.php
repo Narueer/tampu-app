@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('titulo', 'Constancias emitidas')
+@section('titulo', 'Documentos emitidos')
 
 @section('contenido')
     <main class="contenedor">
         @include('partials.subnav')
 
         <div class="cabecera-panel">
-            <h1 class="titulo-pagina">Constancias emitidas</h1>
+            <h1 class="titulo-pagina">Documentos emitidos</h1>
         </div>
-        <p class="texto-suave">Cada constancia tiene un código único y un QR. Si anulas una, quien escanee su QR verá que ya no es válida. Solo tú, como administrador, puedes anularlas o eliminarlas.</p>
+        <p class="texto-suave">Constancias, recibos y contratos. Cada documento tiene un código único y un QR. Si anulas una, quien escanee su QR verá que ya no es válida. Solo tú, como administrador, puedes anularlas o eliminarlas.</p>
 
         <form class="barra-filtros filtros-admin" method="GET">
             <input type="search" name="buscar" value="{{ request('buscar') }}" placeholder="Código o nombre del estudiante" aria-label="Buscar">
@@ -41,7 +41,7 @@
                     @foreach ($documentos as $d)
                         <tr class="{{ $d->revocado_at ? 'fila-alerta' : '' }}">
                             <td><a href="{{ $d->url() }}" target="_blank" class="mono">{{ $d->codigo }}</a></td>
-                            <td>{{ $d->tipo === 'visita' ? 'Visita' : 'Postulación' }}</td>
+                            <td>{{ $d->nombreTipo() }}</td>
                             <td>{{ $d->datos['estudiante'] ?? ($d->usuario->nombre ?? '—') }}</td>
                             <td>{{ \Illuminate\Support\Str::limit($d->datos['que'] ?? '—', 40) }}</td>
                             <td>{{ $d->created_at->timezone('America/Lima')->format('d/m/Y H:i') }}</td>

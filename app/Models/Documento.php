@@ -12,6 +12,8 @@ class Documento extends Model
     protected $fillable = ['codigo', 'tipo', 'referencia_id', 'usuario_id', 'datos', 'descargas', 'verificaciones', 'revocado_at', 'motivo_revocacion'];
 
     // sin 0/O ni 1/I/L para que nadie se confunda al escribirlo
+    const NOMBRES = ['visita' => 'Constancia de visita', 'postulacion' => 'Constancia de postulación', 'recibo' => 'Recibo de pago', 'contrato' => 'Contrato de alquiler'];
+
     const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
     protected function casts(): array
@@ -32,7 +34,7 @@ class Documento extends Model
             for ($i = 0; $i < 8; $i++) {
                 $azar .= self::LETRAS[random_int(0, strlen(self::LETRAS) - 1)];
             }
-            $codigo = 'TMP-' . ($tipo === 'visita' ? 'V' : 'P') . '-' . substr($azar, 0, 4) . '-' . substr($azar, 4);
+            $codigo = 'TMP-' . (['visita' => 'V', 'postulacion' => 'P', 'recibo' => 'R', 'contrato' => 'C'][$tipo] ?? 'D') . '-' . substr($azar, 0, 4) . '-' . substr($azar, 4);
         } while (self::where('codigo', $codigo)->exists());
 
         return $codigo;
@@ -50,6 +52,6 @@ class Documento extends Model
 
     public function nombreTipo(): string
     {
-        return $this->tipo === 'visita' ? 'Constancia de visita' : 'Constancia de postulación';
+        return self::NOMBRES[$this->tipo] ?? 'Documento';
     }
 }

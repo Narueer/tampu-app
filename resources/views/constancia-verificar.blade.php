@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('titulo', 'Verificar constancia')
+@section('titulo', 'Verificar documento')
 
 @section('contenido')
     <main class="contenedor verificar-doc">
@@ -9,26 +9,26 @@
             <img src="{{ asset('img/logo-160.png') }}" alt="" class="verificar-agua">
 
             @if ($datos && $datos['vigente'])
-                <span class="verificar-estado"><i class="bi bi-patch-check-fill"></i> Constancia auténtica y vigente</span>
+                <span class="verificar-estado"><i class="bi bi-patch-check-fill"></i> Documento auténtico y vigente</span>
                 <h1>{{ $datos['tipo'] }}</h1>
                 <p class="texto-suave">TAMPU emitió este documento y sigue vigente. Compara estos datos con el PDF que te mostraron.</p>
             @elseif ($datos)
-                <span class="verificar-estado"><i class="bi bi-exclamation-octagon-fill"></i> Constancia anulada</span>
-                <h1>Esta constancia ya no es válida</h1>
+                <span class="verificar-estado"><i class="bi bi-exclamation-octagon-fill"></i> Documento anulado</span>
+                <h1>Este documento ya no es válido</h1>
                 <p class="texto-suave">TAMPU la emitió, pero ya no está vigente{{ $datos['motivo'] ? ': ' . $datos['motivo'] : ' (la visita o la postulación fue cancelada).' }}</p>
             @else
                 <span class="verificar-estado"><i class="bi bi-x-octagon-fill"></i> No encontrada</span>
                 <h1>Este código no existe</h1>
-                <p class="texto-suave">No hay ninguna constancia de TAMPU con el código <b class="mono">{{ $codigo }}</b>. Si alguien te mostró un PDF con este código, <b>puede ser falso</b>.</p>
+                <p class="texto-suave">No hay ningún documento de TAMPU con el código <b class="mono">{{ $codigo }}</b>. Si alguien te mostró un PDF con este código, <b>puede ser falso</b>.</p>
             @endif
 
             @if ($datos)
                 <dl class="verificar-datos">
                     <div><dt>Código único</dt><dd class="mono">{{ $codigo }}</dd></div>
                     <div><dt>Estudiante</dt><dd>{{ $datos['nombre'] }} <small class="texto-suave">· DNI {{ $datos['dni'] }}</small></dd></div>
-                    <div><dt>{{ str_starts_with($datos['tipo'], 'Visita') ? 'Habitación' : 'Puesto' }}</dt><dd>{{ $datos['que'] }}</dd></div>
-                    <div><dt>{{ str_starts_with($datos['tipo'], 'Visita') ? 'Distrito' : 'Empresa' }}</dt><dd>{{ $datos['donde'] }}</dd></div>
-                    <div><dt>Aceptada el</dt><dd>{{ $datos['fecha']->timezone('America/Lima')->format('d/m/Y') }}</dd></div>
+                    <div><dt>{{ $datos['clase'] === 'postulacion' ? 'Puesto' : 'Habitación' }}</dt><dd>{{ $datos['que'] }}</dd></div>
+                    <div><dt>{{ $datos['clase'] === 'postulacion' ? 'Empresa' : 'Distrito' }}</dt><dd>{{ $datos['donde'] }}</dd></div>
+                    <div><dt>{{ $datos['clase'] === 'recibo' ? 'Pagado el' : ($datos['clase'] === 'contrato' ? 'Generado el' : 'Aceptada el') }}</dt><dd>{{ $datos['fecha']->timezone('America/Lima')->format('d/m/Y') }}</dd></div>
                     <div><dt>Emitida el</dt><dd>{{ $datos['emitida']->timezone('America/Lima')->format('d/m/Y H:i') }}</dd></div>
                     @if ($datos['extra'])
                         <div class="ancho"><dt>Detalle</dt><dd>{{ $datos['extra'] }}</dd></div>

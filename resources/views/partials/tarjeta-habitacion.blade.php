@@ -35,6 +35,9 @@
             <p class="estrellas">@include('partials.estrellas', ['n' => $h->resenas_avg_estrellas]) <small>{{ number_format($h->resenas_avg_estrellas, 1) }}</small></p>
         @endif
         @if ($h->created_at)<p class="publicado"><i class="bi bi-clock-history"></i> Publicado {{ $h->created_at->locale('es')->diffForHumans() }}</p>@endif
-        <a href="{{ route('habitaciones.show', $h) }}" class="btn btn-borde">Ver detalle</a>
+        <div class="tarjeta-acciones">
+            <a href="{{ route('habitaciones.show', $h) }}" class="btn btn-borde">Ver detalle</a>
+            <button type="button" class="btn-comparar" data-comparar="{{ $h->id }}" data-titulo="{{ $h->titulo }}" data-foto="{{ $h->fotoUrl() }}" aria-pressed="false"><i class="bi bi-layout-split"></i> Comparar</button>
+        </div>
     </div>
 </div>

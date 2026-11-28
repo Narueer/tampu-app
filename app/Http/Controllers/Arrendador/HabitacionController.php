@@ -180,4 +180,62 @@ class HabitacionController extends Controller
     {
         abort_unless($request->user()->esVerificado(), 403, 'Tu cuenta aún no fue verificada por el administrador.');
     }
+
+    // cuántas personas ven, guardan y piden visita a cada cuarto
+    public function estadisticas(Request $request)
+    {
+        $yo = $request->user();
+        $desde = now('America/Lima')->subDays(29)->startOfDay();
+        $habitaciones = $yo->habitaciones()->withCount('fotos')->withAvg('resenas', 'estrellas')
+            ->withCount(['solicitudes', 'solicitudes as aceptadas_count' => fn ($q) => $q->where('estado', 'aceptada'),
+                'solicitudes as pendientes_count' => fn ($q) => $q->where('estado', 'pendiente')])
+            ->latest()->get();
+        $ids = $habitaciones->pluck('id');
+
+        $vistas = \Illuminate\Support\Facades\DB::table('habitacion_vistas')->whereIn('habitacion_id', $ids)->where('fecha', '>=', $desde->toDateString())
+            ->get()->groupBy('habitacion_id');
+        $totales = \Illuminate\Support\Facades\DB::table('habitacion_vistas')->whereIn('habitacion_id', $ids)
+            ->selectRaw('habitacion_id, SUM(vistas) as total')->groupBy('habitacion_id')->pluck('total', 'habitacion_id');
+        $favoritos = \Illuminate\Support\Facades\DB::table('favoritos')->whereIn('habitacion_id', $ids)
+            ->selectRaw('habitacion_id, COUNT(*) as total')->groupBy('habitacion_id')->pluck('total', 'habitacion_id');
+        // precio promedio de cuartos parecidos (mismo distrito y tipo), para comparar
+        $promedios = Habitacion::publicadas()->selectRaw('distrito, tipo, AVG(precio) as promedio, COUNT(*) as n')->groupBy('distrito', 'tipo')->get()
+            ->keyBy(fn ($r) => $r->distrito . '|' . $r->tipo);
+
+        $dias = collect(range(0, 29))->map(fn ($i) => $desde->copy()->addDays($i)->toDateString());
+        $filas = $habitaciones->map(function ($h) use ($vistas, $totales, $favoritos, $promedios, $dias) {
+            $porDia = collect($vistas->get($h->id, []))->pluck('vistas', 'fecha');
+            $serie = $dias->map(fn ($d) => (int) ($porDia[$d] ?? 0))->all();
+            $mes = array_sum($serie);
+            $prom = $promedios[$h->distrito . '|' . $h->tipo] ?? null;
+            $consejos = [];
+            if ($h->fotos_count < 3) {
+                $consejos[] = ['bi-images', 'Sube al menos 4 fotos: los cuartos con más fotos reciben más visitas.'];
+            }
+            if ($mes >= 20 && $h->solicitudes_count === 0) {
+                $consejos[] = ['bi-cash-coin', 'Muchas personas lo ven pero nadie pide visita: revisa el precio o la descripción.'];
+            }
+            if ($prom && $prom->n >= 3 && $h->precio > $prom->promedio * 1.2) {
+                $consejos[] = ['bi-graph-up-arrow', 'Está S/ ' . number_format($h->precio - $prom->promedio, 0) . ' sobre el promedio de cuartos parecidos en ' . $h->distrito . '.'];
+            }
+            if ($h->pendientes_count > 0) {
+                $consejos[] = ['bi-hourglass-split', 'Tienes ' . $h->pendientes_count . ' ' . ($h->pendientes_count === 1 ? 'solicitud' : 'solicitudes') . ' sin responder: contestar rápido da confianza.'];
+            }
+
+            return (object) [
+                'h' => $h, 'serie' => $serie, 'mes' => $mes, 'total' => (int) ($totales[$h->id] ?? 0),
+                'favoritos' => (int) ($favoritos[$h->id] ?? 0), 'conversion' => $mes ? round($h->solicitudes_count / max($mes, 1) * 100) : 0,
+                'promedio' => $prom && $prom->n >= 2 ? (float) $prom->promedio : null, 'consejos' => $consejos,
+            ];
+        });
+
+        $resumen = [
+            'vistas' => $filas->sum('mes'),
+            'favoritos' => $filas->sum('favoritos'),
+            'solicitudes' => $habitaciones->sum('solicitudes_count'),
+            'aceptadas' => $habitaciones->sum('aceptadas_count'),
+        ];
+
+        return view('arrendador.estadisticas', compact('filas', 'resumen', 'dias'));
+    }
 }
