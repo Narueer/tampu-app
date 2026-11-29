@@ -323,4 +323,18 @@ class AdminController extends Controller
 
         return redirect()->route('login')->with('ok', 'Datos restaurados desde ' . $archivo . ' (' . array_sum($resumen) . ' filas). Antes se guardó una copia de lo que había. Vuelve a iniciar sesión.');
     }
+
+    // destacar un cuarto 30 días (sale primero en la búsqueda) o quitarle el destacado
+    public function destacar(\App\Models\Habitacion $habitacion)
+    {
+        if ($habitacion->destacado()) {
+            $habitacion->update(['destacado_hasta' => null]);
+
+            return back()->with('ok', 'Se quitó el destacado.');
+        }
+        $habitacion->update(['destacado_hasta' => now()->addDays(30)]);
+        $habitacion->arrendador->notify(new \App\Notifications\Aviso('¡Tu cuarto «' . $habitacion->titulo . '» está destacado! Sale primero en la búsqueda hasta el ' . $habitacion->destacado_hasta->format('d/m') . '.', route('habitaciones.show', $habitacion), 'star-fill'));
+
+        return back()->with('ok', 'Destacado hasta el ' . $habitacion->destacado_hasta->format('d/m/Y') . '.');
+    }
 }

@@ -32,6 +32,7 @@ class Usuario extends Authenticatable
             'dos_pasos_secreto' => 'encrypted',
             'dos_pasos_codigos' => 'array',
             'presupuesto' => 'array',
+            'llegada' => 'array',
         ];
     }
 
@@ -73,6 +74,22 @@ class Usuario extends Authenticatable
     public function perfilRoomie()
     {
         return $this->hasOne(PerfilRoomie::class);
+    }
+
+    public function articulos()
+    {
+        return $this->hasMany(Articulo::class);
+    }
+
+    public function suscripcionesPush()
+    {
+        return $this->hasMany(SuscripcionPush::class);
+    }
+
+    // lo que dicen los arrendadores de este estudiante como inquilino
+    public function resenasComoInquilino()
+    {
+        return $this->hasMany(ResenaInquilino::class, 'estudiante_id');
     }
 
     public function solicitudes()

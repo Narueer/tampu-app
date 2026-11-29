@@ -11,6 +11,7 @@
                 <span class="sobretitulo">Compartir sale más barato</span>
                 <h1 class="titulo-pagina">Encuentra tu <em>roomie</em></h1>
                 <p class="texto-suave">Estudiantes que buscan con quién compartir un cuarto o un depa. Solo los ven estudiantes con cuenta, y nunca mostramos tu celular: conversan por el chat de TAMPU.</p>
+                @include('partials.video-guia', ['cual' => 'roomies', 'texto' => 'Cómo funciona (video)', 'clase' => 'btn btn-borde btn-chico'])
             </div>
             <div class="roomies-mio">
                 @if ($mio)

@@ -35,6 +35,26 @@ Route::get('/habitaciones/{habitacion}', [HabitacionController::class, 'show'])-
 Route::get('/trabajos', [TrabajoController::class, 'index'])->name('trabajos.index');
 Route::get('/trabajos/{trabajo}', [TrabajoController::class, 'show'])->whereNumber('trabajo')->name('trabajos.show');
 Route::get('/contacto', [ContactoController::class, 'formulario'])->name('contacto');
+// guía para el que recién llega y bolsa de cosas usadas
+Route::get('/llegue-a-cusco', [\App\Http\Controllers\LlegadaController::class, 'index'])->name('llegada');
+Route::get('/bolsa', [\App\Http\Controllers\BolsaController::class, 'index'])->name('bolsa.index');
+Route::middleware('auth')->group(function () {
+    Route::post('/llegue-a-cusco/marcar', [\App\Http\Controllers\LlegadaController::class, 'marcar'])->middleware('throttle:120,1')->name('llegada.marcar');
+    Route::get('/bolsa/publicar', [\App\Http\Controllers\BolsaController::class, 'crear'])->name('bolsa.crear');
+    Route::post('/bolsa', [\App\Http\Controllers\BolsaController::class, 'guardar'])->middleware('throttle:10,1')->name('bolsa.guardar');
+    Route::get('/bolsa/{articulo}/editar', [\App\Http\Controllers\BolsaController::class, 'editar'])->name('bolsa.editar');
+    Route::put('/bolsa/{articulo}', [\App\Http\Controllers\BolsaController::class, 'actualizar'])->name('bolsa.actualizar');
+    Route::patch('/bolsa/{articulo}/vendido', [\App\Http\Controllers\BolsaController::class, 'vendido'])->name('bolsa.vendido');
+    Route::delete('/bolsa/{articulo}', [\App\Http\Controllers\BolsaController::class, 'borrar'])->name('bolsa.borrar');
+    Route::post('/bolsa/{articulo}/escribir', [\App\Http\Controllers\BolsaController::class, 'escribir'])->middleware(['throttle:20,1', 'correo'])->name('bolsa.escribir');
+});
+// notificaciones en el celular
+Route::get('/avisos/ultimo', [\App\Http\Controllers\PushController::class, 'ultimo'])->name('push.ultimo');
+Route::middleware('auth')->group(function () {
+    Route::post('/push/suscribir', [\App\Http\Controllers\PushController::class, 'suscribir'])->middleware('throttle:20,1')->name('push.suscribir');
+    Route::post('/push/quitar', [\App\Http\Controllers\PushController::class, 'quitar'])->name('push.quitar');
+});
+
 // tareas automáticas (recordatorios, resumen semanal y copias de seguridad) que dispara cron-job.org
 Route::get('/tareas/{clave}', [\App\Http\Controllers\TareasController::class, 'ejecutar'])->middleware('throttle:20,1')->name('tareas');
 
@@ -152,6 +172,9 @@ Route::middleware('auth')->group(function () {
         Route::get('estadisticas', [ArrendadorHabitacion::class, 'estadisticas'])->name('estadisticas');
         Route::get('recibos', [\App\Http\Controllers\ReciboController::class, 'index'])->name('recibos');
         Route::post('recibos/{solicitud}', [\App\Http\Controllers\ReciboController::class, 'guardar'])->middleware('throttle:30,1')->name('recibos.guardar');
+        Route::patch('recibos/{solicitud}/cobro', [\App\Http\Controllers\ReciboController::class, 'cobro'])->name('recibos.cobro');
+        Route::post('recibos/{solicitud}/calificar', [\App\Http\Controllers\ReciboController::class, 'calificar'])->middleware('throttle:20,1')->name('recibos.calificar');
+        Route::post('habitaciones/{habitacion}/destacar', [ArrendadorHabitacion::class, 'pedirDestacar'])->middleware('throttle:3,60')->name('habitaciones.destacar');
         Route::patch('recibos/{recibo}/anular', [\App\Http\Controllers\ReciboController::class, 'anular'])->name('recibos.anular');
         Route::patch('solicitudes/{solicitud}', [ArrendadorHabitacion::class, 'responder'])
             ->name('solicitudes.responder');
@@ -181,6 +204,9 @@ Route::middleware('auth')->group(function () {
         Route::get('documentos', [AdminController::class, 'documentos'])->name('documentos');
         Route::patch('documentos/{documento}', [AdminController::class, 'anularDocumento'])->name('documentos.anular');
         Route::delete('documentos/{documento}', [AdminController::class, 'eliminarDocumento'])->name('documentos.eliminar');
+        Route::get('salud', [\App\Http\Controllers\SaludController::class, 'index'])->name('salud');
+        Route::post('salud/aviso-prueba', [\App\Http\Controllers\SaludController::class, 'avisoPrueba'])->middleware('throttle:5,1')->name('salud.aviso');
+        Route::patch('habitaciones/{habitacion}/destacar', [AdminController::class, 'destacar'])->name('destacar');
         Route::post('respaldos', [AdminController::class, 'crearRespaldo'])->middleware('throttle:5,1')->name('respaldos.crear');
         Route::get('respaldos/{archivo}', [AdminController::class, 'descargarRespaldo'])->name('respaldos.descargar');
         Route::post('respaldos/{archivo}/restaurar', [AdminController::class, 'restaurarRespaldo'])->middleware('throttle:3,10')->name('respaldos.restaurar');

@@ -130,6 +130,61 @@ const GUIONES = {
     await ir(p, '/admin/reportes', 'En <b>Reportes</b> llegan los avisos de cuartos o fotos falsas.', 3400);
     await ir(p, '/admin/seguridad', 'Y en <b>Seguridad</b> ves los inicios de sesión y los intentos sospechosos.', 3800);
   } },
+  // ---------------- funciones nuevas (videos cortos, uno por tema) ----------------
+  planificador: { cuenta: 'luis@tampu.pe:123456', pasos: async (p) => {
+    await ir(p, '/calendario', 'Tu <b>Planificador</b>: tus clases, turnos de trabajo y visitas ya aparecen solos.', 3400);
+    await mirar(p, '.plan-rapidos', 'Agrega <b>exámenes, entregas, pagos</b> y horas de estudio con un toque.', 2400);
+    await clic(p, '[data-nuevo=examen]', null, 1400);
+    await escribir(p, '#aTitulo', 'Parcial de Estadística', 'Ponle un nombre…');
+    await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 2); document.getElementById('aFecha').value = d.toISOString().slice(0, 10); });
+    await sub(p, '…el día y la hora.', 1200);
+    await sub(p, 'Guárdalo: te avisaremos <b>un día antes</b> por la campanita y el correo.');
+    await apuntar(p, '#aGuardar', true);
+    await p.evaluate(() => document.getElementById('formActividad').requestSubmit());
+    await pausa(p, 2800);
+    await mirar(p, '#planLista', 'En <b>Lo que viene</b> ves tus próximos 14 días.', 2600);
+    await clic(p, 'button.plan-check', 'Marca con el check lo que ya hiciste.', 2200);
+    await clic(p, '#btnArmar', '<b>Armar mi semana</b>: ponemos bloques de estudio en tus turnos libres.', 3400);
+    await mirar(p, '#calendario', 'Los turnos con <b>rayitas</b> son tus horas libres. Si algo cambia, arrástralo a otro día.', 3600);
+    await mirar(p, '.plan-exportar', 'Y con <b>Llevar a mi celular</b> lo pasas a Google Calendar.', 3000);
+    await sub(p, 'Cada <b>domingo</b> te llega el plan de tu semana. ¡A organizarse!', 3000);
+  } },
+  comparar: { cuenta: 'luis@tampu.pe:123456', pasos: async (p) => {
+    await ir(p, '/habitaciones?distrito=Wanchaq', '¿Buscas cuarto en Wanchaq? Filtra por distrito, precio y tipo.', 3000);
+    await mirar(p, '.alerta-busqueda', 'Si no hay lo que quieres, toca <b>Avisarme de cuartos así</b>…', 2200);
+    await clic(p, '.alerta-busqueda button', '…y te escribimos apenas publiquen uno con esos filtros.', 2600);
+    await ir(p, '/habitaciones', 'Para decidir mejor, <b>compara</b> 2 o 3 cuartos.', 2200);
+    for (const n of [0, 1, 2]) { const el = await apuntar(p, `[data-comparar] >> nth=${n}`, true); if (el) { await el.click().catch(() => {}); await pausa(p, 700); } }
+    await mirar(p, '.comparar-barra', 'Abajo aparece una barra con los que elegiste.', 2400);
+    await clic(p, '.comparar-barra a.btn', 'Tócala y los ves <b>lado a lado</b>.', 2600);
+    await bajar(p, 380, 2600);
+    await sub(p, 'Precio, tamaño, garantía, reseñas… lo <b>mejor de cada fila</b> sale en verde.', 2600);
+    await bajar(p, 460, 2800);
+    await sub(p, 'Y cuántos <b>minutos</b> demoras a tu universidad desde cada uno.', 3000);
+  } },
+  roomies: { cuenta: 'luis@tampu.pe:123456', pasos: async (p) => {
+    await ir(p, '/roomies', 'Compartir sale más barato: en <b>Roomies</b> encuentras con quién vivir.', 3400);
+    await mirar(p, '.roomie-afinidad', 'El <b>% de afinidad</b> te dice qué tanto coinciden: universidad, zona, presupuesto…', 3200);
+    await mirar(p, '.roomie-estilo', '…y lo que tienen en común para convivir sale en <b>verde</b>.', 3000);
+    await clic(p, 'a[href$="/roomies/mi-perfil"]', 'En tu perfil cuentas qué buscas y cómo eres.', 2400);
+    await mirar(p, '.roomie-opciones', null, 1600);
+    await bajar(p, 420, 2400);
+    await ir(p, '/roomies', null, 800);
+    await clic(p, '.roomie-accion button', 'Toca <b>Escribirle</b> y conversan por el chat, sin dar tu número.', 3200);
+    await sub(p, 'Consejo: conózcanse en un lugar público y visiten juntos el cuarto.', 3000);
+  } },
+  recibos: { cuenta: 'rosa@tampu.pe:123456', pasos: async (p) => {
+    await ir(p, '/arrendador/recibos', 'En <b>Inquilinos y recibos</b> están los estudiantes cuya visita aceptaste.', 3200);
+    await clic(p, '.registrar-pago summary', 'Cuando te pagan, toca <b>Registrar pago</b>.', 1600);
+    await escribir(p, '.registrar-pago[open] input[name=monto]', 380, 'Pon el monto, la fecha y cómo te pagaron…');
+    await clic(p, '.registrar-pago[open] button', '…y el estudiante recibe al instante su <b>recibo en PDF con QR</b>.', 3000);
+    await mirar(p, '.tabla', 'Aquí quedan todos tus recibos. Si te equivocas, lo anulas.', 2800);
+    await clic(p, '.inquilino-acciones a.btn-borde', 'Con <b>Contrato</b> arman un contrato modelo para imprimir y firmar.', 2600);
+    await bajar(p, 360, 2600);
+    await ir(p, '/arrendador/estadisticas', 'Y en <b>Estadísticas</b> ves cuántos vieron, guardaron y pidieron visita a cada cuarto.', 3400);
+    await mirar(p, '.est-grafico', 'Las vistas de cada día de los últimos 30 días.', 2800);
+    await mirar(p, '.est-consejos', 'Con <b>consejos</b> para alquilar más rápido.', 3000);
+  } },
 };
 
 (async () => {

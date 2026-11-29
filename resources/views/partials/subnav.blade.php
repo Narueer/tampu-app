@@ -19,6 +19,7 @@
         <a href="{{ route('admin.contactos') }}" class="{{ request()->routeIs('admin.contactos') ? 'activo' : '' }}"><i class="bi bi-envelope"></i> Contacto</a>
         <a href="{{ route('admin.documentos') }}" class="{{ request()->routeIs('admin.documentos') ? 'activo' : '' }}"><i class="bi bi-qr-code"></i> Constancias</a>
         <a href="{{ route('admin.seguridad') }}" class="{{ request()->routeIs('admin.seguridad') ? 'activo' : '' }}"><i class="bi bi-shield-lock"></i> Seguridad</a>
+        <a href="{{ route('admin.salud') }}" class="{{ request()->routeIs('admin.salud') ? 'activo' : '' }}"><i class="bi bi-heart-pulse"></i> Salud</a>
     @endif
     @if ($rol !== 'admin')
         <a href="{{ route('calendario') }}" class="{{ request()->routeIs('calendario') ? 'activo' : '' }}"><i class="bi bi-calendar3"></i> {{ $rol === 'estudiante' ? 'Planificador' : 'Calendario' }}</a>

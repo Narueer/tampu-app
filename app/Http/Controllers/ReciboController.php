@@ -21,7 +21,8 @@ class ReciboController extends Controller
         $inquilinos = Solicitud::with(['habitacion', 'estudiante'])
             ->where('estado', 'aceptada')
             ->whereHas('habitacion', fn ($q) => $q->where('usuario_id', $yo->id))
-            ->latest('updated_at')->get();
+            ->with('resenaInquilino')->latest('updated_at')->get()
+            ->each(fn ($s) => $s->pagado = $s->pagoDelMes());
         $recibos = Recibo::with(['estudiante', 'habitacion'])->where('arrendador_id', $yo->id)->latest('pagado_el')->latest('id')->paginate(20);
         $esteMes = Recibo::where('arrendador_id', $yo->id)->whereNull('anulado_at')
             ->whereBetween('pagado_el', [now()->startOfMonth(), now()->endOfMonth()])->sum('monto');
@@ -89,6 +90,42 @@ class ReciboController extends Controller
         ])->download('recibo-' . $recibo->serie() . '.pdf');
     }
 
+    // día de pago y renta de un inquilino (para el recordatorio mensual)
+    public function cobro(Request $request, Solicitud $solicitud)
+    {
+        abort_unless($solicitud->estado === 'aceptada' && $solicitud->habitacion->usuario_id === $request->user()->id, 403);
+        $datos = $request->validate([
+            'dia_pago' => ['nullable', 'integer', 'min:1', 'max:28'],
+            'renta' => ['nullable', 'numeric', 'min:1', 'max:20000'],
+        ]);
+        $solicitud->update($datos);
+
+        return back()->with('ok', $datos['dia_pago'] ?? null
+            ? 'Listo: un día antes del ' . $datos['dia_pago'] . ' de cada mes le recordaremos el pago a ' . explode(' ', $solicitud->estudiante->nombre)[0] . '.'
+            : 'Recordatorio de pago desactivado.');
+    }
+
+    // el arrendador califica al estudiante como inquilino
+    public function calificar(Request $request, Solicitud $solicitud)
+    {
+        $yo = $request->user();
+        abort_unless($solicitud->estado === 'aceptada' && $solicitud->habitacion->usuario_id === $yo->id, 403);
+        $datos = $request->validate([
+            'estrellas' => ['required', 'integer', 'min:1', 'max:5'],
+            'comentario' => ['nullable', 'string', 'max:300'],
+        ]);
+        \App\Models\ResenaInquilino::updateOrCreate(['solicitud_id' => $solicitud->id], $datos + [
+            'arrendador_id' => $yo->id,
+            'estudiante_id' => $solicitud->usuario_id,
+            'puntual' => $request->boolean('puntual'),
+            'cuidadoso' => $request->boolean('cuidadoso'),
+            'respetuoso' => $request->boolean('respetuoso'),
+        ]);
+        $solicitud->estudiante->notify(new Aviso($yo->nombre . ' dejó una reseña sobre ti como inquilino (' . $datos['estrellas'] . ' ★). Suma a tu reputación para tu próximo cuarto.', route('perfil'), 'star'));
+
+        return back()->with('ok', '¡Gracias! Tu reseña ayuda a otros arrendadores y premia a los buenos inquilinos.');
+    }
+
     // ---------------------------------------------------------------- contrato modelo
     public function contrato(Request $request, Solicitud $solicitud)
     {
@@ -121,6 +158,8 @@ class ReciboController extends Controller
             'extra' => ['nullable', 'string', 'max:600'],
         ]);
         $c['fin'] = \Illuminate\Support\Carbon::parse($c['inicio'])->addMonthsNoOverflow((int) $c['meses'])->subDay()->toDateString();
+        // lo acordado en el contrato sirve para recordar el pago cada mes
+        $solicitud->update(['dia_pago' => (int) $c['dia_pago'], 'renta' => (float) $c['renta']]);
 
         $documento = Documento::firstOrCreate(
             ['tipo' => 'contrato', 'referencia_id' => $solicitud->id],

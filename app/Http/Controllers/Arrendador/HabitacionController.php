@@ -109,6 +109,22 @@ class HabitacionController extends Controller
         return back()->with('ok', 'Solicitud ' . $request->estado . '.');
     }
 
+    // el arrendador pide que su cuarto salga primero; el administrador decide
+    public function pedirDestacar(Request $request, Habitacion $habitacion)
+    {
+        abort_unless($habitacion->usuario_id === $request->user()->id, 403);
+        if ($habitacion->destacado()) {
+            return back()->with('ok', 'Tu cuarto ya está destacado hasta el ' . $habitacion->destacado_hasta->format('d/m') . '.');
+        }
+        \App\Support\CorreoAdmin::enviar('Piden destacar un cuarto', 'Destacar', [
+            'Arrendador' => $request->user()->nombre . ' (' . $request->user()->email . ')',
+            'Cuarto' => $habitacion->titulo,
+            'Precio' => 'S/ ' . number_format((float) $habitacion->precio, 0) . ' · ' . $habitacion->distrito,
+        ], 'Ábrelo y usa el botón «Destacar 30 días» si corresponde.', route('habitaciones.show', $habitacion), 'Ver el cuarto');
+
+        return back()->with('ok', 'Listo, le avisamos al equipo de TAMPU. Te escribiremos cuando tu cuarto esté destacado.');
+    }
+
     private function validar(Request $request, bool $editando = false): array
     {
         $datos = $request->validate([
@@ -128,6 +144,7 @@ class HabitacionController extends Controller
             'piso' => 'nullable|integer|min:1|max:20',
             'bano' => 'nullable|in:propio,compartido',
             'garantia' => 'nullable|numeric|min:0|max:5000',
+            'disponible_desde' => 'nullable|date|before:+1 year',
             'galeria' => 'nullable|array|max:' . self::MAX_GALERIA,
             'galeria.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
             'quitar' => 'nullable|array',
@@ -136,6 +153,10 @@ class HabitacionController extends Controller
         ]);
 
         $datos['servicios'] = implode(', ', $request->input('servicios', []));
+        // una fecha que ya pasó es lo mismo que "disponible ya"
+        if (! empty($datos['disponible_desde']) && \Illuminate\Support\Carbon::parse($datos['disponible_desde'])->lte(today())) {
+            $datos['disponible_desde'] = null;
+        }
         unset($datos['foto'], $datos['galeria'], $datos['quitar']);
 
         return $datos;

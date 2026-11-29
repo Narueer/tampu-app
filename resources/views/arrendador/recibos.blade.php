@@ -10,6 +10,7 @@
             <div>
                 <h1 class="titulo-pagina">Inquilinos y <em>recibos</em></h1>
                 <p class="texto-suave">Registra cada pago y el estudiante recibe al instante su recibo en PDF con QR. Así los dos tienen respaldo.</p>
+                @include('partials.video-guia', ['cual' => 'recibos', 'texto' => 'Ver en video', 'clase' => 'btn btn-borde btn-chico'])
             </div>
             <div class="recibos-total"><small>Cobrado este mes</small><b>S/ {{ number_format((float) $esteMes, 2) }}</b></div>
         </div>
@@ -28,8 +29,50 @@
                                 <small>{{ $s->habitacion->titulo }}</small>
                             </div>
                         </div>
+                        {{-- ¿pagó este mes? --}}
+                        @if ($s->pagado)
+                            <p class="cobro-estado al-dia"><i class="bi bi-check-circle-fill"></i> Pagó {{ now('America/Lima')->translatedFormat('F') }} (recibo {{ $s->pagado->serie() }})</p>
+                        @elseif ($s->dia_pago)
+                            @php($vence = now('America/Lima')->startOfMonth()->addDays($s->dia_pago - 1))
+                            <p class="cobro-estado {{ $vence->isPast() ? 'atrasado' : 'pendiente' }}"><i class="bi bi-{{ $vence->isPast() ? 'exclamation-circle-fill' : 'clock' }}"></i>
+                                {{ $vence->isPast() ? 'Sin recibo de ' . now('America/Lima')->translatedFormat('F') . ' (vencía el ' . $s->dia_pago . ')' : 'Paga el ' . $s->dia_pago . ($s->renta ? ' · S/ ' . number_format((float) $s->renta, 0) : '') }}</p>
+                        @else
+                            <p class="cobro-estado sin-dato"><i class="bi bi-calendar-plus"></i> Pon el día de pago para recordárselo</p>
+                        @endif
                         <div class="inquilino-acciones">
                             <a href="{{ route('contrato', $s) }}" class="btn btn-borde btn-chico"><i class="bi bi-file-earmark-text"></i> Contrato</a>
+                            <details class="registrar-pago">
+                                <summary class="btn btn-borde btn-chico"><i class="bi bi-calendar-check"></i> Día de pago</summary>
+                                <form action="{{ route('arrendador.recibos.cobro', $s) }}" method="POST">
+                                    @csrf @method('PATCH')
+                                    <p class="ayuda-chica">Un día antes y el mismo día le recordamos el pago a {{ explode(' ', $s->estudiante->nombre)[0] }}. Si no hay recibo, a ti te avisamos 3 días después.</p>
+                                    <div class="fila-dos">
+                                        <label>Día del mes
+                                            <select name="dia_pago"><option value="">Sin recordatorio</option>@for ($d = 1; $d <= 28; $d++)<option value="{{ $d }}" @selected($s->dia_pago == $d)>{{ $d }}</option>@endfor</select>
+                                        </label>
+                                        <label>Renta (S/)<input type="number" name="renta" step="0.5" min="1" value="{{ $s->renta ? (float) $s->renta : (float) $s->habitacion->precio }}"></label>
+                                    </div>
+                                    <button class="btn btn-chico">Guardar</button>
+                                </form>
+                            </details>
+                            <details class="registrar-pago">
+                                <summary class="btn btn-borde btn-chico"><i class="bi bi-star"></i> {{ $s->resenaInquilino ? 'Tu reseña (' . $s->resenaInquilino->estrellas . '★)' : 'Calificar' }}</summary>
+                                <form action="{{ route('arrendador.recibos.calificar', $s) }}" method="POST">
+                                    @csrf
+                                    @php($r = $s->resenaInquilino)
+                                    <p class="ayuda-chica">¿Cómo es {{ explode(' ', $s->estudiante->nombre)[0] }} como inquilino? Otros arrendadores verán el promedio, no tu nombre.</p>
+                                    <div class="estrellas-elegir" role="radiogroup" aria-label="Estrellas">
+                                        @for ($e = 5; $e >= 1; $e--)
+                                            <input type="radio" name="estrellas" id="e{{ $s->id }}-{{ $e }}" value="{{ $e }}" @checked(($r->estrellas ?? 5) == $e) required><label for="e{{ $s->id }}-{{ $e }}" title="{{ $e }} estrellas"><i class="bi bi-star-fill"></i></label>
+                                        @endfor
+                                    </div>
+                                    <label class="check-linea"><input type="checkbox" name="puntual" value="1" @checked($r->puntual ?? true)> Paga puntual</label>
+                                    <label class="check-linea"><input type="checkbox" name="cuidadoso" value="1" @checked($r->cuidadoso ?? true)> Cuida el cuarto</label>
+                                    <label class="check-linea"><input type="checkbox" name="respetuoso" value="1" @checked($r->respetuoso ?? true)> Buen vecino (respeta horarios y reglas)</label>
+                                    <label>Comentario <small>(opcional)</small><input name="comentario" maxlength="300" value="{{ $r->comentario ?? '' }}"></label>
+                                    <button class="btn btn-chico">Guardar reseña</button>
+                                </form>
+                            </details>
                             <details class="registrar-pago">
                                 <summary class="btn btn-chico"><i class="bi bi-receipt"></i> Registrar pago</summary>
                                 <form action="{{ route('arrendador.recibos.guardar', $s) }}" method="POST">

@@ -20,12 +20,17 @@ const ROLES = {
   arrendador: ['Guía para arrendadores', 'Publica tu <em>cuarto</em>', 'Cómo publicar y responder a las visitas.', 'casa'],
   empleador: ['Guía para empresas', 'Publica un <em>trabajo</em>', 'Ofertas que encajan con el horario de los estudiantes.', 'paso-horario'],
   admin: ['Guía para el administrador', 'Cuida <em>TAMPU</em>', 'Verificaciones, reportes, gráficos y seguridad.', 'casa'],
+  planificador: ['Guía para estudiantes', 'Tu <em>planificador</em>', 'Exámenes, entregas, pagos y estudio, con avisos.', 'horario'],
+  comparar: ['Guía para estudiantes', 'Alertas y <em>comparar</em>', 'Que TAMPU busque por ti, y decide con todo a la vista.', 'cuarto'],
+  roomies: ['Guía para estudiantes', 'Encuentra tu <em>roomie</em>', 'Estudiantes que buscan con quién compartir cuarto.', 'paso-registro'],
+  recibos: ['Guía para arrendadores', 'Recibos y <em>estadísticas</em>', 'Registra pagos, arma el contrato y mira cómo te va.', 'casa'],
 };
 const fs = require('fs');
 async function abrir(p, html) { fs.writeFileSync('/home/claude/vguia/t.html', html); await p.goto('file:///home/claude/vguia/t.html'); }
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   for (const [rol, [sobre, titulo, texto, ilu]] of Object.entries(ROLES)) {
+    if (process.argv[2] && !process.argv[2].split(',').includes(rol)) continue;
     await abrir(p, `<style>${css}</style><div class="txt"><div class="logo"><img src="file://${T}img/logo-160.png">Tampu</div><div class="sobre">${sobre}</div><h1>${titulo}</h1><p>${texto}</p></div><img class="ilu" src="file://${T}img/3d/${ilu}.webp"><div class="tejido"></div>`);
     await p.waitForTimeout(300); await p.screenshot({ path: `intro_${rol}.png` });
   }

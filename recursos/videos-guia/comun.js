@@ -6,6 +6,10 @@ const FONTCSS = `@font-face{font-family:'Fraunces';font-weight:100 900;src:url(h
 async function rutas(c) {
   await c.route('**/cdn.jsdelivr.net/npm/**', (r) => { const u = r.request().url();
     if (u.includes('model-viewer')) return r.fulfill({ path: F + '@google/model-viewer/dist/model-viewer.min.js', contentType: 'application/javascript' });
+    // FullCalendar (planificador) está en otra carpeta de prueba
+    const fc = u.match(/npm\/(fullcalendar|@fullcalendar\/core)@[^/]+\/(.*)$/);
+    if (fc) { const base = '/home/claude/cdn/node_modules/'; const ruta = fc[1] === 'fullcalendar' ? base + 'fullcalendar/' : base + 'fullcalendar/node_modules/@fullcalendar/core/';
+      return r.fulfill({ path: ruta + fc[2].split('?')[0], contentType: 'application/javascript' }); }
     const m = u.match(/npm\/(bootstrap(?:-icons)?|leaflet)@[^/]+\/(.*)$/); if (!m) return r.abort(); return r.fulfill({ path: F + m[1] + '/' + m[2].split('?')[0] }); });
   await c.route(/gstatic\.com\/draco/, r => r.fulfill({ path: F + 'three/examples/jsm/libs/draco/gltf/' + r.request().url().split('/').pop() }));
   await c.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', body: FONTCSS }));

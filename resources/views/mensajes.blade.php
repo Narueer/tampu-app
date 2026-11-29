@@ -53,7 +53,7 @@
                     @endif
                     <form id="chatForm" class="chat-form" action="{{ route('mensajes.enviar', $actual) }}" method="POST">
                         @csrf
-                        <input type="text" name="texto" id="chatTexto" placeholder="Escribe un mensaje..." maxlength="1000" autocomplete="off" required>
+                        <input type="text" name="texto" id="chatTexto" placeholder="Escribe un mensaje..." maxlength="1000" autocomplete="off" required value="{{ session('borrador') }}">
                         <button type="submit" class="btn" aria-label="Enviar mensaje"><i class="bi bi-send" aria-hidden="true"></i></button>
                     </form>
                 @else

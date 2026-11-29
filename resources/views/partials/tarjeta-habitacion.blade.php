@@ -16,7 +16,9 @@
         @endif
     </div>
     <div class="info" data-presu-aqui>
+        @if ($h->destacado())<span class="etiqueta etiqueta-destacado"><i class="bi bi-star-fill"></i> Destacado</span>@endif
         <span class="etiqueta verificado">✔ Verificado</span>
+        @if ($h->disponibilidad() !== 'Disponible ya')<span class="etiqueta etiqueta-disponible luego"><i class="bi bi-calendar-event"></i> {{ $h->disponibilidad() }}</span>@endif
         @if (($h->confirmadas_count ?? 0) > 0)
             <span class="etiqueta etiqueta-visitado" title="{{ $h->confirmadas_count }} {{ $h->confirmadas_count === 1 ? 'estudiante confirmó' : 'estudiantes confirmaron' }} que el cuarto es como en las fotos"><i class="bi bi-patch-check-fill"></i> Visitado y confirmado</span>
         @endif

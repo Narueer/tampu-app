@@ -23,6 +23,14 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // correos por la API de Brevo (MAIL_MAILER=brevo), porque Render gratis bloquea SMTP
+        // cada aviso de la campanita también llega al celular (si la persona activó las notificaciones)
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Notifications\Events\NotificationSent::class, function ($e) {
+            if ($e->channel === 'database' && $e->notifiable instanceof \App\Models\Usuario && \App\Support\Push::activo()) {
+                $usuario = $e->notifiable;
+                app()->terminating(fn () => \App\Support\Push::enviar($usuario));   // después de responder: no hace esperar a nadie
+            }
+        });
+
         Mail::extend('brevo', fn (array $config) => new \App\Mail\BrevoTransport((string) ($config['key'] ?? '')));
 
         // limites propios para que no se mezclen con los de otras rutas

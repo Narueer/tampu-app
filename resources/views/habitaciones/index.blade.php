@@ -27,6 +27,9 @@
                 <label for="precioMax">Precio máximo (S/)</label>
                 <input type="number" id="precioMax" name="precio_max" value="{{ request('precio_max') }}" placeholder="Ej: 400" min="0">
 
+                <label for="desde">¿Para cuándo lo necesitas?</label>
+                <input type="date" id="desde" name="desde" value="{{ request('desde') }}" min="{{ now()->toDateString() }}">
+
                 <label for="tipo">Tipo</label>
                 <select id="tipo" name="tipo">
                     <option value="">Todos</option>
@@ -91,6 +94,7 @@
                 @endauth
                 <div class="barra-resultados">
                     <p id="total">{{ $habitaciones->total() }} habitación(es) encontrada(s)</p>
+                    @include('partials.video-guia', ['cual' => 'comparar', 'texto' => 'Alertas y comparar (video)', 'clase' => 'btn-enlace'])
                     <div class="cambiar-vista" role="group" aria-label="Forma de ver">
                         <button type="button" data-vista="cuadricula" aria-label="Ver en cuadrícula" title="Cuadrícula"><i class="bi bi-grid"></i></button>
                         <button type="button" data-vista="lista" aria-label="Ver en lista" title="Lista"><i class="bi bi-list-ul"></i></button>

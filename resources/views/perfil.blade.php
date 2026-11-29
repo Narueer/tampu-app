@@ -14,6 +14,9 @@
                 @csrf
                 @method('PUT')
                 <h2><i class="bi bi-person"></i> Mis datos</h2>
+                @if ($usuario->rol === 'estudiante')
+                    <p class="mi-reputacion">Tu reputación como inquilino: @include('partials.reputacion', ['estudiante' => $usuario]) <small class="texto-suave">Los arrendadores la ven cuando pides una visita.</small></p>
+                @endif
 
                 <div class="perfil-foto">
                     @if ($usuario->foto)
@@ -61,6 +64,12 @@
                     <span class="interruptor-pista" aria-hidden="true"></span>
                     <span><b>Avisos por correo</b> Te escribimos cuando acepten tu visita o postulación, cuando te pidan una visita o cuando verifiquen tu cuenta.</span>
                 </label>
+                @if (\App\Support\Push::activo())
+                    <div class="aviso-push">
+                        <span><b>Avisos en el celular</b> Como los de WhatsApp: te llegan aunque TAMPU esté cerrado. Actívalo en cada celular o computadora que uses.</span>
+                        <button type="button" class="btn btn-borde btn-chico" data-activar-push hidden></button>
+                    </div>
+                @endif
 
                 <p class="texto-suave">Cuenta de {{ $usuario->rol }} · @include('partials.estado', ['estado' => $usuario->verificacion]) @include('partials.insignia-uni')</p>
                 <button type="submit" class="btn">Guardar cambios</button>

@@ -83,6 +83,10 @@
                     <label for="garantia">Garantía (S/)</label>
                     <input type="number" id="garantia" name="garantia" value="{{ old('garantia', $habitacion->garantia ? (int) $habitacion->garantia : '') }}" min="0" max="5000" placeholder="Ej: 300">
                 </div>
+                <div>
+                    <label for="disponible_desde">¿Desde cuándo está libre? <span class="texto-suave">(vacío = ya)</span></label>
+                    <input type="date" id="disponible_desde" name="disponible_desde" value="{{ old('disponible_desde', optional($habitacion->disponible_desde)->toDateString()) }}" min="{{ now()->toDateString() }}">
+                </div>
             </div>
 
             <label>Ubicación en el mapa <span class="texto-suave">(haz clic donde está la habitación)</span></label>

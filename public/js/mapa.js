@@ -16,6 +16,7 @@ const divMapa = document.getElementById("mapa");
 if (divMapa) {
     const puntos = JSON.parse(divMapa.dataset.puntos);
     const mapa = crearMapa("mapa", 13);
+    window.TampuMapa = mapa;   // para agregar "lo que hay cerca" desde la página del cuarto
     const grupo = [];
 
     // con muchos cuartos el precio va en un globito al pasar el mouse, para que no se amontonen

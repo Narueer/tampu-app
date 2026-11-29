@@ -24,6 +24,10 @@ class HabitacionController extends Controller
         if ($request->filled('tipo')) {
             $consulta->where('tipo', $request->tipo);
         }
+        // ¿para cuándo lo necesita? (los que se liberan antes de esa fecha también sirven)
+        if ($request->filled('desde') && ($fecha = rescue(fn () => \Illuminate\Support\Carbon::parse($request->desde), null, false))) {
+            $consulta->where(fn ($q) => $q->whereNull('disponible_desde')->orWhereDate('disponible_desde', '<=', $fecha));
+        }
         if ($request->filled('cerca_de')) {
             \App\Support\Lugares::filtrar($consulta, $request->cerca_de);
         }
@@ -35,7 +39,9 @@ class HabitacionController extends Controller
             ->whereNotNull('lat')->get();
 
         // la lista se muestra de 12 en 12 (paginacion)
-        $habitaciones = $consulta->orderBy('precio', $orden)->orderBy('habitaciones.id')->paginate(12)->withQueryString();
+        $habitaciones = $consulta
+            ->orderByRaw('case when destacado_hasta is not null and destacado_hasta > ? then 0 else 1 end', [now()])   // destacados primero
+            ->orderBy('precio', $orden)->orderBy('habitaciones.id')->paginate(12)->withQueryString();
 
         // datos para el mapa
         $puntos = $paraMapa->map(fn ($h) => $h->puntoMapa())->values();

@@ -16,7 +16,8 @@
                     <p class="texto-suave">Tus clases, turnos y visitas ya están aquí. Anota tus exámenes, entregas y pagos: te avisamos <b>un día antes</b> por la campanita y por correo, y cada domingo te mandamos el plan de tu semana.</p>
                 </div>
                 <div class="plan-acciones">
-                    <button type="button" class="btn btn-borde" id="btnAvisos" hidden><i class="bi bi-bell"></i> Activar avisos</button>
+                    @include('partials.video-guia', ['cual' => 'planificador', 'texto' => 'Ver en video'])
+                    <button type="button" class="btn btn-borde" data-activar-push hidden><i class="bi bi-bell"></i> Activar avisos</button>
                     <a href="{{ route('planificador.exportar') }}" class="btn btn-borde plan-exportar"><i class="bi bi-phone"></i> Llevar a mi celular</a>
                 </div>
             </div>

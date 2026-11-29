@@ -26,6 +26,10 @@
         <div class="cabecera-detalle">
             <div>
                 <h1>{{ $habitacion->titulo }}</h1>
+                <p class="chips-detalle">
+                    @if ($habitacion->destacado())<span class="etiqueta etiqueta-destacado"><i class="bi bi-star-fill"></i> Destacado</span>@endif
+                    <span class="etiqueta etiqueta-disponible {{ $habitacion->disponibilidad() === 'Disponible ya' ? 'ya' : 'luego' }}"><i class="bi bi-calendar-check"></i> {{ $habitacion->disponibilidad() }}</span>
+                </p>
                 @php $confirmadas = $habitacion->visitasConfirmadas(); @endphp
                 @if ($confirmadas > 0)
                     <p class="sello-visitado"><i class="bi bi-patch-check-fill"></i>
@@ -124,6 +128,24 @@
                     </div>
                     <div id="mapa" class="mapa mapa-chico" data-puntos='@json($punto)'></div>
 
+                    {{-- servicios cerca (mercado, farmacia, lavandería...) desde OpenStreetMap --}}
+                    @if ($habitacion->lat && $habitacion->lng)
+                        <div class="servicios-cerca" id="serviciosCerca" data-lat="{{ $habitacion->lat }}" data-lng="{{ $habitacion->lng }}">
+                            <h3><i class="bi bi-shop"></i> ¿Qué hay cerca?</h3>
+                            <div class="chips-servicios" role="group" aria-label="Buscar cerca del cuarto">
+                                <button type="button" data-servicio="mercado"><i class="bi bi-basket"></i> Mercado</button>
+                                <button type="button" data-servicio="supermercado"><i class="bi bi-cart"></i> Supermercado</button>
+                                <button type="button" data-servicio="farmacia"><i class="bi bi-capsule"></i> Farmacia</button>
+                                <button type="button" data-servicio="lavanderia"><i class="bi bi-water"></i> Lavandería</button>
+                                <button type="button" data-servicio="imprenta"><i class="bi bi-printer"></i> Fotocopias</button>
+                                <button type="button" data-servicio="cajero"><i class="bi bi-cash-coin"></i> Cajero / agente</button>
+                                <button type="button" data-servicio="gimnasio"><i class="bi bi-bicycle"></i> Gimnasio</button>
+                                <button type="button" data-servicio="comida"><i class="bi bi-cup-hot"></i> Menú</button>
+                            </div>
+                            <div class="servicios-lista" id="serviciosLista" aria-live="polite"><p class="texto-suave">Toca una opción para verla en el mapa y saber a cuántos minutos caminando está.</p></div>
+                        </div>
+                    @endif
+
                     <h2>¿Qué tan lejos queda de donde estudias?</h2>
                     <div class="distancias">
                         @foreach (array_slice($distancias, 0, 6) as $u)
@@ -194,6 +216,18 @@
                 </div>
 
                 @auth
+                    @if (auth()->user()->rol === 'admin')
+                        <form action="{{ route('admin.destacar', $habitacion) }}" method="POST" class="caja-admin-destacar">
+                            @csrf @method('PATCH')
+                            <button class="btn btn-borde btn-ancho"><i class="bi bi-star{{ $habitacion->destacado() ? '' : '-fill' }}"></i> {{ $habitacion->destacado() ? 'Quitar destacado (vence ' . $habitacion->destacado_hasta->format('d/m') . ')' : 'Destacar 30 días' }}</button>
+                        </form>
+                    @elseif (auth()->id() === $habitacion->usuario_id && ! $habitacion->destacado())
+                        <form action="{{ route('arrendador.habitaciones.destacar', $habitacion) }}" method="POST" class="caja-admin-destacar">
+                            @csrf
+                            <button class="btn btn-borde btn-ancho"><i class="bi bi-star"></i> Quiero destacarlo</button>
+                            <small class="texto-suave">Los destacados salen primero en la búsqueda durante 30 días.</small>
+                        </form>
+                    @endif
                     @if (auth()->user()->rol === 'estudiante')
                         @include('partials.errores')
                         @if ($yaSolicito)
@@ -307,4 +341,5 @@
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="{{ asset('js/mapa.js') }}?v={{ filemtime(public_path('js/mapa.js')) }}"></script>
+    <script src="{{ asset('js/servicios-cerca.js') }}?v={{ filemtime(public_path('js/servicios-cerca.js')) }}"></script>
 @endpush

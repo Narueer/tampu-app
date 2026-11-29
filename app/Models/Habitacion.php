@@ -21,8 +21,28 @@ class Habitacion extends Model
     protected $fillable = [
         'titulo', 'descripcion', 'distrito', 'direccion', 'cerca_de',
         'lat', 'lng', 'precio', 'tipo', 'servicios', 'foto', 'estado',
-        'metros', 'piso', 'bano', 'garantia',
+        'metros', 'piso', 'bano', 'garantia', 'disponible_desde', 'destacado_hasta',
     ];
+
+    protected function casts(): array
+    {
+        return ['disponible_desde' => 'date', 'destacado_hasta' => 'datetime'];
+    }
+
+    public function destacado(): bool
+    {
+        return $this->destacado_hasta && $this->destacado_hasta->isFuture();
+    }
+
+    // "Disponible ya" o "Libre desde marzo 2027"
+    public function disponibilidad(): string
+    {
+        if (! $this->disponible_desde || $this->disponible_desde->lte(now()->endOfDay())) {
+            return 'Disponible ya';
+        }
+
+        return 'Libre desde ' . $this->disponible_desde->translatedFormat($this->disponible_desde->day === 1 ? 'F Y' : 'j \d\e F');
+    }
 
     public function fotos()
     {

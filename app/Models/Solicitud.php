@@ -8,7 +8,7 @@ class Solicitud extends Model
 {
     protected $table = 'solicitudes';
 
-    protected $fillable = ['habitacion_id', 'usuario_id', 'fecha_visita', 'mensaje', 'estado', 'confirmacion', 'confirmado_at'];
+    protected $fillable = ['habitacion_id', 'usuario_id', 'fecha_visita', 'mensaje', 'estado', 'confirmacion', 'confirmado_at', 'dia_pago', 'renta'];
 
     protected function casts(): array
     {
@@ -30,5 +30,17 @@ class Solicitud extends Model
     public function estudiante()
     {
         return $this->belongsTo(Usuario::class, 'usuario_id');
+    }
+
+    public function resenaInquilino()
+    {
+        return $this->hasOne(ResenaInquilino::class);
+    }
+
+    // ¿ya hay recibo de este mes? (para saber quién está al día)
+    public function pagoDelMes()
+    {
+        return Recibo::where('solicitud_id', $this->id)->whereNull('anulado_at')
+            ->whereBetween('pagado_el', [now('America/Lima')->startOfMonth()->toDateString(), now('America/Lima')->endOfMonth()->toDateString()])->first();
     }
 }

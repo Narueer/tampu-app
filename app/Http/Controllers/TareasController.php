@@ -25,7 +25,8 @@ class TareasController extends Controller
 
         $ahora = now('America/Lima');
         $hecho = [];
-        foreach (['alertasCuartos', 'recordatorios', 'resumenSemanal', 'respaldo'] as $tarea) {
+        Cache::put('tareas:ultima', $ahora->toIso8601String(), now()->addDays(30));   // la página de salud lo revisa
+        foreach (['alertasCuartos', 'recordatorios', 'cobros', 'resumenSemanal', 'respaldo'] as $tarea) {
             try {
                 $hecho[$tarea] = $this->$tarea($ahora);
             } catch (\Throwable $e) {
@@ -64,6 +65,50 @@ class TareasController extends Controller
         }
 
         return "$enviados alertas";
+    }
+
+    // recordatorio del pago del cuarto: al inquilino un día antes y el mismo día; al arrendador si a los 3 días no hay recibo
+    private function cobros(Carbon $ahora): string
+    {
+        if ($ahora->hour < 8) {
+            return 'espera a las 8 am';
+        }
+        $enviados = 0;
+        $mes = $ahora->format('Y-m');
+        $solicitudes = \App\Models\Solicitud::with(['estudiante', 'habitacion.arrendador'])
+            ->where('estado', 'aceptada')->whereNotNull('dia_pago')->get();
+        foreach ($solicitudes as $s) {
+            $u = $s->estudiante;
+            $a = $s->habitacion?->arrendador;
+            if (! $u || ! $a || $u->suspendido || $s->pagoDelMes()) {
+                continue;
+            }
+            $vence = $ahora->copy()->startOfMonth()->addDays(min(28, $s->dia_pago) - 1)->startOfDay();
+            $dias = (int) $ahora->copy()->startOfDay()->diffInDays($vence, false);   // 1 = mañana, 0 = hoy, -3 = hace 3 días
+            $monto = $s->renta ? 'S/ ' . number_format((float) $s->renta, 0) : 'la renta';
+            $nombre = explode(' ', $u->nombre)[0];
+
+            if (in_array($dias, [0, 1], true) && Cache::add("cobro:$s->id:$mes:$dias", 1, now()->addDays(40))) {
+                Aviso::enviar($u,
+                    ($dias === 1 ? 'Mañana' : 'Hoy') . ' toca pagar ' . $monto . ' de «' . $s->habitacion->titulo . '». Pídele tu recibo a ' . explode(' ', $a->nombre)[0] . '.',
+                    route('estudiante.panel'), 'cash-coin',
+                    ($dias === 1 ? 'Mañana' : 'Hoy') . ' vence tu pago del cuarto',
+                    ['Cuarto: ' . $s->habitacion->titulo, 'Monto: ' . $monto . ' (día ' . $s->dia_pago . ' de cada mes)', 'Cuando pagues, pide tu recibo: queda guardado en TAMPU con código QR.'],
+                    'Ver mi panel');
+                $enviados++;
+            }
+            if ($dias === -3 && Cache::add("cobro:$s->id:$mes:arr", 1, now()->addDays(40))) {
+                Aviso::enviar($a,
+                    'Aún no hay recibo de ' . $ahora->translatedFormat('F') . ' para ' . $nombre . ' (vencía el ' . $s->dia_pago . '). Si ya te pagó, regístralo.',
+                    route('arrendador.recibos'), 'receipt',
+                    'Pago pendiente de ' . $nombre,
+                    ['Cuarto: ' . $s->habitacion->titulo, 'Monto: ' . $monto, 'Si ya te pagó, registra el recibo para que quede constancia. Si no, conversa con ' . $nombre . ' por el chat.'],
+                    'Ir a mis recibos');
+                $enviados++;
+            }
+        }
+
+        return "$enviados avisos de pago";
     }
 
     // desde las 7 am: aviso de lo de hoy y mañana (exámenes, entregas y pagos), una vez por día

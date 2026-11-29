@@ -8,6 +8,7 @@
 
         <h1 class="titulo-pagina">Cómo les va a tus <em>cuartos</em></h1>
         <p class="texto-suave">Últimos 30 días. Las vistas cuentan a cada persona una vez por día; las tuyas no se cuentan.</p>
+        @include('partials.video-guia', ['cual' => 'recibos', 'texto' => 'Ver en video', 'clase' => 'btn btn-borde btn-chico'])
 
         <div class="est-kpis">
             <div class="caja"><i class="bi bi-eye"></i><b>{{ number_format($resumen['vistas']) }}</b><span>vistas</span></div>

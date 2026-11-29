@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="tampu-base" content="{{ url('/') }}">
+    @if (config('tampu.vapid_publica'))<meta name="tampu-vapid" content="{{ config('tampu.vapid_publica') }}">@endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('titulo', 'Inicio') - TAMPU</title>
     <!-- datos para Google y para cuando se comparte el enlace -->
@@ -57,8 +58,9 @@
                 <a href="{{ route('inicio') }}" class="{{ request()->routeIs('inicio') ? 'activo' : '' }}">Inicio</a>
                 <a href="{{ route('habitaciones.index') }}" class="{{ request()->routeIs('habitaciones.*') ? 'activo' : '' }}">Habitaciones</a>
                 <a href="{{ route('trabajos.index') }}" class="{{ request()->routeIs('trabajos.*') ? 'activo' : '' }}">Trabajos</a>
+                <a href="{{ route('bolsa.index') }}" class="{{ request()->routeIs('bolsa.*') ? 'activo' : '' }}">Bolsa</a>
+                <a href="{{ route('llegada') }}" class="{{ request()->routeIs('llegada') ? 'activo' : '' }}">Llegué a Cusco</a>
                 <a href="{{ route('calculadora') }}" class="{{ request()->routeIs('calculadora') ? 'activo' : '' }}">¿Me alcanza?</a>
-                <a href="{{ route('nosotros') }}" class="{{ request()->routeIs('nosotros') ? 'activo' : '' }}">Nosotros</a>
                 <a href="{{ route('contacto') }}" class="{{ request()->routeIs('contacto') ? 'activo' : '' }}">Contacto</a>
                 @auth
                     @php($sinLeer = auth()->user()->unreadNotifications()->count())
@@ -121,6 +123,8 @@
                     <h4>Explora</h4>
                     <a href="{{ route('habitaciones.index') }}">Habitaciones</a>
                     <a href="{{ route('trabajos.index') }}">Trabajos</a>
+                    <a href="{{ route('llegada') }}">Llegué a Cusco</a>
+                    <a href="{{ route('bolsa.index') }}">Bolsa de cosas usadas</a>
                     <a href="{{ route('calculadora') }}">¿Me alcanza?</a>
                     <a href="{{ route('nosotros') }}">Nosotros</a>
                     <a href="{{ route('contacto') }}">Contacto</a>
@@ -168,6 +172,7 @@
     <script src="{{ asset('js/guia.js') }}?v={{ filemtime(public_path('js/guia.js')) }}"></script>
     <script src="{{ asset('js/efectos.js') }}?v={{ filemtime(public_path('js/efectos.js')) }}"></script>
     <script src="{{ asset('js/lugar.js') }}?v={{ filemtime(public_path('js/lugar.js')) }}" defer></script>
+    @auth<script src="{{ asset('js/push.js') }}?v={{ filemtime(public_path('js/push.js')) }}" defer></script>@endauth
     <script src="{{ asset('js/comparar.js') }}?v={{ filemtime(public_path('js/comparar.js')) }}" defer data-url="{{ route('habitaciones.comparar') }}"></script>
     @auth
         @if (auth()->user()->presupuesto)

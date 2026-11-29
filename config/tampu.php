@@ -9,6 +9,9 @@ return [
     'credito' => env('TAMPU_CREDITO', 'Proyecto del curso Programación Web · Universidad Continental'),
     // clave para que cron-job.org dispare los recordatorios y las copias de seguridad (/tareas/CLAVE)
     'tareas_clave' => env('TAREAS_CLAVE', ''),
+    // notificaciones en el celular (php artisan tampu:vapid las genera)
+    'vapid_publica' => env('VAPID_PUBLICA'),
+    'vapid_privada' => env('VAPID_PRIVADA'),
     'pie_documentos' => env('TAMPU_PIE_DOCUMENTOS', 'TAMPU · Cuartos y trabajos para estudiantes en Cusco'),
 
     // los correos que terminan en este dominio son de estudiantes de la universidad

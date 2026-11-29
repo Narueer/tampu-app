@@ -1,6 +1,6 @@
 // service worker: permite instalar TAMPU en el celular
 // guarda los archivos fijos y muestra una pagina si no hay internet
-const VERSION = 'tampu-v8';
+const VERSION = 'tampu-v9';
 const FIJOS = ['/offline.html', '/css/estilos.css', '/js/script.js', '/img/logo-160.png', '/img/icono-192.png'];
 
 self.addEventListener('install', e => {
@@ -43,4 +43,29 @@ self.addEventListener('fetch', e => {
             return resp;
         })));
     }
+});
+
+// notificaciones en el celular: el servidor manda un "toque" y aquí se pregunta qué mostrar
+self.addEventListener('push', e => {
+    e.waitUntil(fetch('/avisos/ultimo', { credentials: 'include' })
+        .then(r => r.json())
+        .catch(() => ({ titulo: 'TAMPU', texto: 'Tienes un aviso nuevo en TAMPU.', url: '/' }))
+        .then(a => self.registration.showNotification(a.titulo || 'TAMPU', {
+            body: a.texto,
+            icon: '/img/icono-192.png',
+            badge: '/img/icono-192.png',
+            tag: a.etiqueta || 'tampu',
+            data: { url: a.url || '/' },
+        })));
+});
+
+self.addEventListener('notificationclick', e => {
+    e.notification.close();
+    const url = (e.notification.data && e.notification.data.url) || '/';
+    e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ventanas => {
+        for (const v of ventanas) {
+            if (v.url.startsWith(self.location.origin) && 'focus' in v) { v.navigate(url); return v.focus(); }
+        }
+        return clients.openWindow(url);
+    }));
 });

@@ -92,6 +92,15 @@ class ChatbotController extends Controller
             'Tres reglas de oro: 1) nunca pagues adelanto sin ver el cuarto, 2) desconfía de precios muy bajos o de quien te apura ("quedan pocos"), 3) pide recibo o contrato. En TAMPU solo publican personas con DNI o RUC revisado y puedes usar el botón "Reportar" si algo te parece raro.'],
         'visita' => [['que revisar', 'que debo ver', 'que preguntar', 'al visitar', 'en la visita', 'checklist'],
             'En la visita revisa: que el agua caliente funcione, la presión del agua, la señal de wifi y de celular, si entra luz natural, las cerraduras, la humedad en paredes, el ruido de la calle y cuánto demoras a tu universidad. Pregunta qué incluye el precio (luz, agua, internet) y las reglas de la casa.'],
+        'bolsa' => [['bolsa de cosas', 'cosas usadas', 'segunda mano', 'vender mi colchon', 'regalar', 'vendo mis cosas', 'colchon usado', 'muebles usados', 'me voy de cusco'],
+            'En la "Bolsa" los estudiantes venden o regalan lo que ya no usan (colchón, escritorio, terma, libros, ropa de abrigo). Publicas con una foto y los interesados te escriben por el chat de TAMPU, sin ver tu celular.',
+            [['texto' => 'Ver la bolsa', 'ruta' => 'bolsa.index']]],
+        'llegada' => [['llegue a cusco', 'recien llego', 'recien llegue', 'primeros dias', 'soroche', 'mal de altura', 'numeros de emergencia', 'que hago al llegar', 'nuevo en cusco', 'nueva en cusco'],
+            '"Llegué a Cusco" es una lista de lo que conviene hacer antes de viajar y en tus primeras semanas: soroche, números de emergencia (Policía 105, Bomberos 116, SAMU 106), carné universitario, buses y cómo ahorrar. Vas marcando lo que ya hiciste.',
+            [['texto' => 'Abrir la lista', 'ruta' => 'llegada']]],
+        'push' => [['notificaciones en el celular', 'avisos en el celular', 'notificacion push', 'que me suene', 'activar avisos', 'activar notificaciones'],
+            'En "Mi perfil" toca "Activar avisos en este celular" y acepta el permiso. Así te llegan los avisos de visitas, mensajes y pagos aunque TAMPU esté cerrado. Hazlo en cada celular o computadora que uses.',
+            [['texto' => 'Ir a mi perfil', 'ruta' => 'perfil']]],
         'roomie' => [['roomie', 'rumi', 'companero de cuarto', 'compañero de cuarto', 'companera de cuarto', 'compartir cuarto', 'compartir depa', 'con quien vivir', 'busco companero', 'compartir el alquiler'],
             'En "Roomies" (desde tu panel de estudiante) creas tu perfil: universidad, presupuesto, distritos y cómo eres para convivir. Ves a otros estudiantes con su % de afinidad y les escribes por el chat, sin dar tu número.',
             [['texto' => 'Buscar roomie', 'ruta' => 'roomies.index']]],
@@ -209,7 +218,7 @@ class ChatbotController extends Controller
         }
 
         // funciones de TAMPU que suenan a "buscar cuarto" pero no lo son (roomies, alertas, comparar, recibos, planificador)
-        foreach (['roomie', 'recibo', 'qr', 'comparar', 'alerta', 'estadisticas', 'calendario'] as $clave) {
+        foreach (['bolsa', 'llegada', 'push', 'roomie', 'recibo', 'qr', 'comparar', 'alerta', 'estadisticas', 'calendario'] as $clave) {
             if ($clave === 'roomie' && $this->tiene($texto, ['depa con roomie', 'depa de roomie', 'departamento con roomie', 'casa con roomie'])) {
                 continue;   // ese es un tipo de cuarto: se busca normal
             }

@@ -18,6 +18,26 @@
             ['heart', auth()->user()->favoritos()->count(), 'Favoritos', 'rosa', route('estudiante.favoritos')],
         ]])
 
+        {{-- pago del cuarto y guía de llegada --}}
+        @php($conPago = $solicitudes->where('estado', 'aceptada')->whereNotNull('dia_pago'))
+        @php($llegadaHechos = count(array_intersect(auth()->user()->llegada ?? [], \App\Support\Llegada::claves())))
+        <div class="panel-tiras">
+            @foreach ($conPago as $s)
+                @php($pagado = $s->pagoDelMes())
+                <div class="tira-pago {{ $pagado ? 'al-dia' : '' }}">
+                    <i class="bi bi-{{ $pagado ? 'check-circle-fill' : 'cash-coin' }}"></i>
+                    <span>@if ($pagado)<b>Pago de {{ now('America/Lima')->translatedFormat('F') }} listo</b> Recibo {{ $pagado->serie() }}@else<b>Tu pago: el {{ $s->dia_pago }} de cada mes</b> {{ $s->renta ? 'S/ ' . number_format((float) $s->renta, 0) . ' · ' : '' }}{{ $s->habitacion->titulo }}. Te avisamos un día antes.@endif</span>
+                </div>
+            @endforeach
+            @if ($llegadaHechos < \App\Support\Llegada::total())
+                <a href="{{ route('llegada') }}" class="tira-llegada">
+                    <i class="bi bi-signpost-split"></i>
+                    <span><b>Llegué a Cusco: {{ $llegadaHechos }} de {{ \App\Support\Llegada::total() }} listos</b> Tu lista de los primeros días (soroche, carné, buses, emergencias).</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            @endif
+        </div>
+
         <div class="caja">
             <h2><i class="bi bi-calendar-week"></i> Mi horario de clases</h2>
             <p class="texto-suave">Marca los turnos en los que tienes clases. En Trabajos podrás ver solo las ofertas que no se cruzan con ellos.</p>
