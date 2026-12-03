@@ -40,25 +40,29 @@
             <div class="caja">
                 <h2>Habitaciones por distrito</h2>
                 <div class="barras-distrito">
-                    @foreach ($distritos as $d)
+                    @forelse ($distritos as $d)
                         <div class="barra-fila">
                             <b>{{ $d->distrito }}</b>
                             <span class="barra-pista"><span style="width: {{ round($d->total / $maxTotal * 100) }}%"></span></span>
                             <span class="barra-valor">{{ $d->total }}</span>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="vacio">Aparecerá cuando se publiquen los primeros cuartos.</p>
+                    @endforelse
                 </div>
             </div>
             <div class="caja">
                 <h2>Precio promedio por distrito</h2>
                 <div class="barras-distrito">
-                    @foreach ($distritos->sortByDesc('promedio') as $d)
+                    @forelse ($distritos->sortByDesc('promedio') as $d)
                         <div class="barra-fila barra-precio">
                             <b>{{ $d->distrito }}</b>
                             <span class="barra-pista"><span style="width: {{ round($d->promedio / $maxPrecio * 100) }}%"></span></span>
                             <span class="barra-valor">S/ {{ (int) $d->promedio }}</span>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="vacio">Aparecerá cuando se publiquen los primeros cuartos.</p>
+                    @endforelse
                 </div>
             </div>
             @foreach ($proporciones as [$titulo, $unidad, $valores, $colores])
@@ -103,7 +107,7 @@
                                 <td>{{ ucfirst($u->rol) }}</td>
                                 <td>{{ $u->dni }}</td>
                                 <td>{{ $u->created_at->format('d/m/Y') }}</td>
-                                <td><a href="{{ route('admin.documento', $u) }}" target="_blank"><i class="bi bi-file-earmark-text"></i> Ver</a></td>
+                                <td>@if ($u->documento)<a href="{{ route('admin.documento', $u) }}" target="_blank"><i class="bi bi-file-earmark-text"></i> Ver</a>@else<span class="texto-suave">No subió</span>@endif</td>
                                 <td class="acciones">
                                     <form action="{{ route('admin.verificar', $u) }}" method="POST">
                                         @csrf

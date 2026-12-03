@@ -36,6 +36,8 @@ Route::get('/trabajos', [TrabajoController::class, 'index'])->name('trabajos.ind
 Route::get('/trabajos/{trabajo}', [TrabajoController::class, 'show'])->whereNumber('trabajo')->name('trabajos.show');
 Route::get('/contacto', [ContactoController::class, 'formulario'])->name('contacto');
 // guía para el que recién llega y bolsa de cosas usadas
+Route::view('/terminos', 'legal.terminos')->name('terminos');
+Route::view('/privacidad', 'legal.privacidad')->name('privacidad');
 Route::get('/llegue-a-cusco', [\App\Http\Controllers\LlegadaController::class, 'index'])->name('llegada');
 Route::get('/bolsa', [\App\Http\Controllers\BolsaController::class, 'index'])->name('bolsa.index');
 Route::middleware('auth')->group(function () {

@@ -66,6 +66,10 @@
                 <input type="password" id="clave2" name="password_confirmation" autocomplete="new-password" required data-repetir>
             @endif
 
+            <label class="check-linea acepto">
+                <input type="checkbox" name="acepto" value="1" required @checked(old('acepto'))>
+                <span>Acepto los <a href="{{ route('terminos') }}" target="_blank">Términos</a> y la <a href="{{ route('privacidad') }}" target="_blank">Política de privacidad</a></span>
+            </label>
             <p class="error" id="mensajeRegistro"></p>
             <button type="submit" class="btn">Crear cuenta</button>
 

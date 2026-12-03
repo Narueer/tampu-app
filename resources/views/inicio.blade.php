@@ -533,7 +533,7 @@
                             </div>
                             <div class="globo-flotante globo-app flotar-lento">
                                 <i class="bi bi-bell-fill"></i>
-                                <div><b>Nuevo cuarto en Wanchaq</b><small>S/ 280 al mes · verificado</small></div>
+                                <div><b>Aviso de TAMPU</b><small>Publicaron un cuarto como el que buscas</small></div>
                             </div>
                         </div>
                     </div>

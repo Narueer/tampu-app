@@ -9,7 +9,7 @@
     <title>@yield('titulo', 'Inicio') - TAMPU</title>
     <!-- datos para Google y para cuando se comparte el enlace -->
     @php($descripcion = trim($__env->yieldContent('descripcion')) ?: 'TAMPU: habitaciones verificadas y trabajos de medio tiempo para estudiantes universitarios en Cusco. Busca cuartos cerca de tu universidad y visita antes de pagar.')
-    @php($imagenCompartir = trim($__env->yieldContent('imagen')) ?: asset('img/cusco/plaza.jpg'))
+    @php($imagenCompartir = trim($__env->yieldContent('imagen')) ?: asset('img/compartir.jpg'))
     <meta name="description" content="{{ $descripcion }}">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:type" content="website">
@@ -19,6 +19,8 @@
     <meta property="og:description" content="{{ $descripcion }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ $imagenCompartir }}">
+    <meta property="og:image:alt" content="TAMPU: cuartos y trabajos para estudiantes en Cusco">
+    <meta name="twitter:image" content="{{ $imagenCompartir }}">
     <meta name="twitter:card" content="summary_large_image">
     @stack('meta')
     <link rel="icon" href="{{ asset('img/favicon.png') }}">
@@ -147,11 +149,19 @@
                     <h4>Contacto</h4>
                     <p><i class="bi bi-envelope"></i> <a href="mailto:{{ config('tampu.correo') }}">{{ config('tampu.correo') }}</a></p>
                     <p><i class="bi bi-geo-alt"></i> Cusco, Perú</p>
+                    @if (config('tampu.redes'))
+                        <p class="pie-redes">
+                            @foreach (config('tampu.redes') as $red => $enlace)
+                                <a href="{{ $enlace }}" target="_blank" rel="noopener" aria-label="TAMPU en {{ ucfirst($red) }}"><i class="bi bi-{{ $red }}"></i></a>
+                            @endforeach
+                        </p>
+                    @endif
                     <p class="pie-aviso"><i class="bi bi-shield-check"></i> Nunca pagues un adelanto sin visitar el cuarto.</p>
                 </div>
             </div>
             <div class="pie-final">
                 <span>© {{ date('Y') }} TAMPU{{ config('tampu.credito') ? ' · ' . config('tampu.credito') : ' · Cusco, Perú' }}</span>
+                <span class="pie-legal"><a href="{{ route('terminos') }}">Términos</a> · <a href="{{ route('privacidad') }}">Privacidad</a></span>
                 <a href="#" class="subir" aria-label="Volver arriba"><i class="bi bi-arrow-up"></i></a>
             </div>
         </div>

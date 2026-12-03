@@ -82,7 +82,9 @@ class AuthController extends Controller
             'email' => 'required|email|max:100|unique:usuarios,email',
             'password' => [$externo ? 'nullable' : 'required', 'confirmed', Password::min(8)->letters()->numbers()],
             'documento' => 'required_unless:rol,estudiante|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'acepto' => 'accepted',
         ], [
+            'acepto.accepted' => 'Para crear tu cuenta debes aceptar los Términos y la Política de privacidad.',
             'documento.required_unless' => 'Sube tu DNI o RUC para que el administrador pueda verificarte.',
         ]);
 
@@ -105,6 +107,16 @@ class AuthController extends Controller
         Auth::login($usuario);
         $request->session()->regenerate();
         EventoSeguridad::registrar('registro', 'Rol ' . $usuario->rol . ($externo ? ', con ' . $externo['via'] : ''));
+
+        // un arrendador o empresa nueva espera tu verificación: te llega un correo para no hacerlos esperar
+        if ($usuario->verificacion === 'pendiente') {
+            \App\Support\CorreoAdmin::enviar('Nueva cuenta por verificar', 'Verificar', [
+                'Nombre' => $usuario->nombre,
+                'Tipo' => $usuario->rol === 'arrendador' ? 'Arrendador (quiere publicar cuartos)' : 'Empresa (quiere publicar trabajos)',
+                'Correo' => $usuario->email,
+                'DNI' => $usuario->dni,
+            ], 'Revisa su documento y verifícalo para que pueda publicar.', route('admin.panel'), 'Revisar ahora');
+        }
 
         // con contraseña se confirma el correo con un codigo
         if (! $usuario->correoConfirmado() && config('tampu.verificar_correo')) {

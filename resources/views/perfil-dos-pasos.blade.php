@@ -15,7 +15,8 @@
                 <p>Google Authenticator o Microsoft Authenticator, gratis en Play Store o App Store.</p>
                 <h2>2. Escanea este código</h2>
                 <p>En la app toca <b>+</b> y luego <b>Escanear código QR</b>.</p>
-                <div id="qr" class="qr" data-enlace="{{ $enlace }}"></div>
+                {{-- el QR se dibuja aquí mismo (sin servicios externos): el secreto no sale de TAMPU --}}
+                <div id="qr" class="qr"><img src="{{ \App\Support\Qr::dataUri($enlace, '#1f2a24', 5) }}" alt="Código QR para tu app de autenticación" width="200" height="200"></div>
                 <p class="texto-suave">¿No puedes escanear? Escribe esta clave en la app:</p>
                 <code class="clave-manual">{{ trim(chunk_split($secreto, 4, ' ')) }}</code>
             </div>
@@ -33,11 +34,3 @@
     </main>
 @endsection
 
-@push('scripts')
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script>
-        // el QR se dibuja en el navegador; el secreto no sale a ningun otro sitio
-        const cajaQr = document.getElementById("qr");
-        new QRCode(cajaQr, { text: cajaQr.dataset.enlace, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
-    </script>
-@endpush

@@ -39,7 +39,7 @@
                                         <span class="llegada-check" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
                                         <span class="llegada-texto"><b>{{ $p[0] }}</b><small>{{ $p[1] }}</small></span>
                                     </label>
-                                    @if (! empty($p[2]))
+                                    @if (! empty($p[2]) && (! auth()->check() || auth()->user()->rol === 'estudiante' || ! in_array($p[2], ['roomies.index', 'estudiante.panel', 'calendario'], true)))
                                         <a href="{{ route($p[2]) }}" class="btn btn-borde btn-chico">{{ $p[3] }} <i class="bi bi-arrow-right"></i></a>
                                     @endif
                                 </li>

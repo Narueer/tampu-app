@@ -10,7 +10,7 @@
                 <span class="sobretitulo">Antes de mudarte</span>
                 <h1 class="titulo-pagina">¿Me <em>alcanza</em>?</h1>
                 <p class="texto-suave">Arma tu presupuesto del mes o compara cuánto te quedaría en cada distrito de Cusco.
-                    Los precios de los cuartos son los promedios reales de TAMPU; lo demás lo ajustas a tu realidad.</p>
+                    Los precios de los cuartos salen de lo publicado en TAMPU (o de precios de referencia de Cusco donde aún hay pocos); lo demás lo ajustas a tu realidad.</p>
             </div>
 
             <div class="calc-pestanas" role="tablist" aria-label="Herramientas">
@@ -182,12 +182,12 @@
                             <i class="calc-tope" style="left:${p(tiene)}" title="Tu presupuesto"></i>
                         </div>
                         <ul class="calc-detalle">
-                            <li><i class="b-alquiler"></i>Cuarto ${soles(f.alquiler)}${f.usaCuarto ? ' (el que elegiste)' : ' promedio · desde ' + soles(f.minimo)}</li>
+                            <li><i class="b-alquiler"></i>Cuarto ${soles(f.alquiler)}${f.usaCuarto ? ' (el que elegiste)' : (f.referencial ? ' aprox. · precio de referencia en Cusco' : ' promedio · desde ' + soles(f.minimo))}</li>
                             <li><i class="b-comida"></i>Comida ${soles(f.comida)}</li>
                             <li><i class="b-pasajes"></i>${f.enBus ? 'Pasajes ' + soles(f.pasajes) + ' (' + f.km + ' km)' : 'A pie a tu sede (' + (f.km ?? '?') + ' km)'}</li>
                             <li><i class="b-servicios"></i>Servicios y otros ${soles(f.servicios + f.otros)}${f.servicios === 0 ? ' · la mayoría incluye luz y wifi' : ''}</li>
                         </ul>
-                        <a class="calc-ver" href="${urlCuartos}?distrito=${encodeURIComponent(f.distrito)}&precio_max=${Math.max(0, Math.round(f.alquiler + Math.max(0, f.queda)))}">Ver ${f.cuartos} cuartos <i class="bi bi-arrow-right"></i></a>
+                        <a class="calc-ver" href="${urlCuartos}?distrito=${encodeURIComponent(f.distrito)}&precio_max=${Math.max(0, Math.round(f.alquiler + Math.max(0, f.queda)))}">${f.cuartos ? 'Ver ' + f.cuartos + (f.cuartos === 1 ? ' cuarto' : ' cuartos') : 'Ver cuartos aquí'} <i class="bi bi-arrow-right"></i></a>
                     </article>`;
                 }).join('');
             }

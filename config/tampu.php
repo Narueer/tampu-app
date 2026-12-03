@@ -14,6 +14,16 @@ return [
     'vapid_privada' => env('VAPID_PRIVADA'),
     // datos de ejemplo (cuartos, trabajos y usuarios ficticios): en producción solo si TAMPU_DEMO=true
     'demo' => (bool) env('TAMPU_DEMO', false),
+    // páginas legales: quién es el responsable de los datos y desde cuándo rigen
+    'responsable' => env('TAMPU_RESPONSABLE', 'TAMPU'),
+    'legal_fecha' => env('TAMPU_LEGAL_FECHA', '3 de diciembre de 2026'),
+    // redes sociales (aparecen en el pie si tienen enlace)
+    'redes' => array_filter([
+        'instagram' => env('TAMPU_INSTAGRAM'),
+        'facebook' => env('TAMPU_FACEBOOK'),
+        'tiktok' => env('TAMPU_TIKTOK'),
+        'whatsapp' => env('CONTACTO_WHATSAPP') ? 'https://wa.me/51' . preg_replace('/\D/', '', env('CONTACTO_WHATSAPP')) : null,
+    ]),
     'pie_documentos' => env('TAMPU_PIE_DOCUMENTOS', 'TAMPU · Cuartos y trabajos para estudiantes en Cusco'),
 
     // correos de universidad: cualquiera que termine en este dominio (edu.pe = todas las universidades del Perú)

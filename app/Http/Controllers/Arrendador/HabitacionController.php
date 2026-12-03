@@ -199,7 +199,13 @@ class HabitacionController extends Controller
 
     private function soloVerificado(Request $request): void
     {
-        abort_unless($request->user()->esVerificado(), 403, 'Tu cuenta aún no fue verificada por el administrador.');
+        if (! $request->user()->esVerificado()) {
+            // en vez de una página de error, vuelve al panel explicando qué falta
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(redirect()->route('arrendador.habitaciones.index')->with('error',
+                $request->user()->verificacion === 'rechazado'
+                    ? 'No pudimos verificar tu cuenta. Revisa tu correo o escríbenos desde Contacto para resolverlo.'
+                    : 'Estamos revisando tu cuenta (normalmente en menos de 24 horas). Te avisaremos por correo apenas puedas publicar.'));
+        }
     }
 
     // cuántas personas ven, guardan y piden visita a cada cuarto

@@ -509,6 +509,13 @@ class ChatbotController extends Controller
             }
             $sug[] = 'Ver todos los tipos de vivienda';
 
+            if (! Habitacion::publicadas()->exists()) {
+                // TAMPU recién lanzado: todavía no hay cuartos
+                return $this->respuesta('Todavía no hay cuartos publicados: TAMPU recién empieza 🌱. Crea tu cuenta y guarda una alerta en Habitaciones: te avisamos por correo apenas publiquen uno como buscas.',
+                    [['texto' => 'Guardar una alerta', 'url' => auth()->check() ? route('habitaciones.index') . '#alertaBusqueda' : route('registro')], ['texto' => 'Guía: Llegué a Cusco', 'url' => route('llegada')]],
+                    ['¿Cuánto cuesta vivir en Cusco?', '¿Qué distrito me conviene?', 'Busco roomies']);
+            }
+
             return $this->respuesta("No encontré viviendas$resumen 😕. Prueba subir un poco el precio o buscar en otro distrito.",
                 [['texto' => 'Ver todas las habitaciones', 'url' => route('habitaciones.index')]], $sug);
         }
@@ -567,8 +574,12 @@ class ChatbotController extends Controller
         $filas = $consulta->selectRaw('distrito, round(avg(precio)) as promedio, min(precio) as minimo, count(*) as total')
             ->groupBy('distrito')->orderBy('promedio')->get();
 
-        if ($filas->isEmpty()) {
-            return $this->respuesta('Aún no tengo suficientes publicaciones para calcular precios.');
+        if ($filas->count() < 3 || $filas->sum('total') < 10) {
+            // pocas publicaciones todavía: precios de referencia de Cusco
+            $lineas = collect(CalculadoraController::REFERENCIA)->map(fn ($r, $d) => "• $d: S/ {$r[0]} aprox. (desde S/ {$r[1]})")->implode("\n");
+
+            return $this->respuesta("Precio de referencia de un cuarto para estudiante en Cusco (al mes):\n$lineas\nComo referencia: comida de menú S/ 10 a 12 por día y pasaje S/ 1 a 1.50. Calcula lo tuyo en «¿Me alcanza?».",
+                [['texto' => '¿Me alcanza?', 'url' => route('calculadora')]], ['¿Qué distrito me conviene?', 'Busco roomies']);
         }
         $tipo = isset($datos['tipo']) ? ' (' . mb_strtolower(Habitacion::TIPOS[$datos['tipo']]) . ')' : '';
 
@@ -660,6 +671,10 @@ class ChatbotController extends Controller
         }
 
         $resumen = $partes ? ' (' . implode(', ', array_filter($partes)) . ')' : '';
+        if ($trabajos->isEmpty() && ! Trabajo::publicadas()->exists()) {
+            return $this->respuesta('Todavía no hay ofertas publicadas: TAMPU recién empieza 🌱. Registra tu horario de clases en tu panel: así, cuando las empresas publiquen, verás al toque solo los trabajos que no chocan con tus clases.',
+                [['texto' => auth()->check() ? 'Ir a mi panel' : 'Crear mi cuenta', 'url' => auth()->check() ? route('panel') : route('registro')]], ['¿Cuánto cuesta vivir en Cusco?', 'Recién llegué a Cusco']);
+        }
         if ($trabajos->isEmpty() && isset($datos['rubro'])) {
             $otras = Trabajo::publicadas()->latest()->take(3)->get();
             $enlaces = $otras->map(fn ($t) => ['texto' => $t->titulo . ' · ' . $t->empresa . ' · ' . $t->pagoTexto(), 'url' => route('trabajos.show', $t)])->values()->all();

@@ -1120,4 +1120,24 @@ html.lugar-abierto, html.lugar-abierto body { overflow: hidden; }
 .empezar-cero-form fieldset { border: 1px solid #ebe5d9; border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
 .empezar-cero-form legend { font-weight: 700; font-size: .9rem; padding: 0 6px; }
 .empezar-cero-form label { display: grid; gap: 4px; font-size: .88rem; }
-@media (max-width: 640px) { .primeros { flex-direction: column; align-items: flex-start; padding: 20px; } }
+@media (max-width: 640px) { .primeros { flex-direction: column; align-items: flex-start; padding: 20px; gap: 12px; } .primeros-icono { width: 52px; height: 52px; border-radius: 16px; font-size: 1.5rem; } .primeros-botones .btn { width: 100%; text-align: center; } }
+
+/* páginas legales */
+.legal { display: grid; grid-template-columns: 240px 1fr; gap: 24px; padding-top: 28px; padding-bottom: 40px; align-items: start; }
+.legal-indice { position: sticky; top: 90px; display: grid; gap: 2px; padding: 16px !important; }
+.legal-indice b { margin-bottom: 6px; }
+.legal-indice a { color: #2f2f2a; text-decoration: none; font-size: .88rem; padding: 5px 8px; border-radius: 8px; }
+.legal-indice a:hover { background: #f3ede0; }
+.legal-texto { padding: 28px 34px !important; max-width: 820px; line-height: 1.7; }
+.legal-texto h2 { font-size: 1.25rem; margin: 26px 0 8px; scroll-margin-top: 90px; }
+.legal-texto ul { padding-left: 20px; }
+.legal-texto li { margin-bottom: 6px; }
+.legal-fecha { font-size: .8rem; color: #86652f; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+@media (max-width: 820px) { .legal { grid-template-columns: 1fr; } .legal-indice { position: static; } .legal-texto { padding: 20px !important; } }
+.pie-legal a { color: inherit; opacity: .85; }
+.pie-legal { font-size: .85rem; }
+.pie-redes { display: flex; gap: 10px; font-size: 1.25rem; }
+.pie-redes a { color: inherit; opacity: .85; }
+.pie-redes a:hover { opacity: 1; color: #e8c98f; }
+.acepto { margin: 10px 0 4px; font-size: .85rem !important; }
+.acepto a { text-decoration: underline; }
