@@ -8,6 +8,6 @@
                 <i class="bi bi-{{ $clave }}"></i> {{ $texto }} {{ $p['nombre'] }}
             </a>
         @endforeach
-        <small class="ayuda">Si usas tu correo {{ '@' . config('tampu.dominio_institucional') }}, tu cuenta de estudiante queda verificada.</small>
+        <small class="ayuda">Si usas tu correo {{ \App\Support\Acceso::textoDominio() }}, tu cuenta de estudiante queda verificada.</small>
     </div>
 @endif

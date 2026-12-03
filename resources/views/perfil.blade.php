@@ -121,7 +121,7 @@
                                 @if ($usuario->correo_institucional)
                                     {{ $usuario->correo_institucional }}. Arrendadores y empresas te ven como estudiante verificado.
                                 @else
-                                    Vincula tu correo {{ '@' . config('tampu.dominio_institucional') }} para aparecer como estudiante verificado.
+                                    Vincula tu correo {{ \App\Support\Acceso::textoDominio() }} para aparecer como estudiante verificado.
                                 @endif
                             </span>
                         </div>

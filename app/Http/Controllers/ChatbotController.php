@@ -818,8 +818,8 @@ class ChatbotController extends Controller
 
         // quiénes hicieron la página
         if ($this->tiene($texto, ['quienes son', 'quien creo', 'quien hizo', 'quienes hicieron', 'quienes crearon', 'creador', 'desarrollador', 'quien te creo',
-            'quien te hizo', 'quien te programo', 'son una empresa', 'de que universidad son'])) {
-            return $this->respuesta('TAMPU es el proyecto final del curso Programación Web de la Universidad Continental (Cusco, 2026). Lo hicieron Wernher Alvares, César Juro, David Achahuanco y Olenka Aedo, después de entrevistar a estudiantes que llegaron de provincia.',
+            'quien te hizo', 'quien te programo', 'son una empresa', 'de que universidad son', 'quienes estan detras'])) {
+            return $this->respuesta('TAMPU es una plataforma hecha en Cusco por Wernher Alvares, César Juro, David Achahuanco y Olenka Aedo, después de entrevistar a estudiantes que llegaron de provincia y pasaron por adelantos perdidos y trabajos que chocaban con sus clases.',
                 [['texto' => 'Conocer al equipo', 'url' => route('nosotros')]], self::SUGERENCIAS);
         }
 

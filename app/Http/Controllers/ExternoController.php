@@ -39,7 +39,7 @@ class ExternoController extends Controller
             'prompt' => 'select_account',
         ];
         // al vincular, Google ya muestra solo las cuentas de la universidad
-        if ($vincular && $nombre === 'google') {
+        if ($vincular && $nombre === 'google' && substr_count(config('tampu.dominio_institucional'), '.') >= 2) {
             $parametros['hd'] = config('tampu.dominio_institucional');
         }
 
@@ -147,7 +147,7 @@ class ExternoController extends Controller
         if (! Acceso::esInstitucional($datos['email'])) {
             EventoSeguridad::registrar('externo_rechazado', $datos['email'] . ' no es de la universidad');
 
-            return redirect()->route('perfil')->withErrors(['email' => 'Ese correo no es de la universidad. Elige tu cuenta @' . config('tampu.dominio_institucional') . '.']);
+            return redirect()->route('perfil')->withErrors(['email' => 'Ese correo no es de una universidad. Elige tu cuenta ' . Acceso::textoDominio() . '.']);
         }
 
         $otro = Usuario::where('correo_institucional', $datos['email'])->where('id', '!=', $usuario->id)->exists();

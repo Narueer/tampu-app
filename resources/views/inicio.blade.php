@@ -126,6 +126,7 @@
     </div>
 
     <main class="sin-espacio" id="contenido-inicio">
+        @if ($numeros['habitaciones'] >= 15)
         <!-- numeros -->
         <section class="seccion-numeros">
             <div class="contenedor">
@@ -149,6 +150,7 @@
                 </div>
             </div>
         </section>
+        @endif
 
         <!-- como funciona -->
         <section class="seccion">
@@ -276,6 +278,7 @@
             </div>
         </section>
 
+        @if ($barrios->isNotEmpty())
         <!-- barrios de cusco -->
         <section class="seccion fondo-blanco">
             <div class="contenedor">
@@ -326,6 +329,7 @@
                 </div>
             </div>
         </section>
+        @endif
 
         <!-- habitaciones en carrusel deslizable -->
         <section class="seccion">
@@ -335,11 +339,14 @@
                         <span class="sobretitulo">Recién publicadas</span>
                         <h2>Habitaciones <em>recientes</em></h2>
                     </div>
-                    <div class="flechas">
+                    <div class="flechas" @if ($destacadas->isEmpty()) hidden @endif>
                         <button type="button" class="flecha" data-carril="#carrilCuartos" data-dir="-1" aria-label="Anteriores"><i class="bi bi-chevron-left"></i></button>
                         <button type="button" class="flecha" data-carril="#carrilCuartos" data-dir="1" aria-label="Siguientes"><i class="bi bi-chevron-right"></i></button>
                     </div>
                 </div>
+                @if ($destacadas->isEmpty())
+                    @include('partials.primeros', ['tipo' => 'cuarto'])
+                @else
                 <div class="carril" id="carrilCuartos">
                     @foreach ($destacadas as $h)
                         <div class="carril-item">
@@ -347,6 +354,7 @@
                         </div>
                     @endforeach
                 </div>
+                @endif
                 <p class="centrado"><a href="{{ route('habitaciones.index') }}" class="btn btn-borde">Ver todas las habitaciones <i class="bi bi-arrow-right"></i></a></p>
             </div>
         </section>
@@ -358,6 +366,9 @@
                     <span class="sobretitulo">Para tus horas libres</span>
                     <h2>Trabajos <em>recientes</em></h2>
                 </div>
+                @if ($trabajos->isEmpty())
+                    @include('partials.primeros', ['tipo' => 'trabajo'])
+                @else
                 <div class="row g-4">
                     @foreach ($trabajos as $t)
                         <div class="col-md-4 revelar">
@@ -365,6 +376,7 @@
                         </div>
                     @endforeach
                 </div>
+                @endif
                 <p class="centrado"><a href="{{ route('trabajos.index') }}" class="btn btn-borde">Ver todos los trabajos <i class="bi bi-arrow-right"></i></a></p>
             </div>
         </section>

@@ -84,7 +84,7 @@ class InicioController extends Controller
         ]);
 
         // para el mapa solo hacen falta 5 columnas, no todas
-        $puntos = Habitacion::publicadas()->whereNotNull('lat')->get(['id', 'titulo', 'precio', 'lat', 'lng', 'tipo'])->map(fn ($h) => $h->puntoMapa())->merge(collect(\App\Support\Lugares::conUbicacion())->keys()->map(fn ($clave) => \App\Support\Lugares::marcador($clave)));
+        $puntos = Habitacion::publicadas()->whereNotNull('lat')->get(['id', 'titulo', 'precio', 'lat', 'lng', 'tipo'])->toBase()->map(fn ($h) => $h->puntoMapa())->merge(collect(\App\Support\Lugares::conUbicacion())->keys()->map(fn ($clave) => \App\Support\Lugares::marcador($clave)));
 
         return view('inicio', [
             'porDistrito' => $porDistrito,

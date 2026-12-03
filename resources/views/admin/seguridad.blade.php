@@ -57,6 +57,35 @@
             @endif
         </section>
 
+        {{-- dejar TAMPU vacío para lanzarlo de verdad --}}
+        <section class="caja empezar-cero">
+            <details @if ($errors->hasAny(['nombre', 'email', 'password', 'clave_actual', 'confirmar'])) open @endif>
+                <summary><i class="bi bi-stars"></i> <b>Empezar de cero</b> <span class="texto-suave">— borrar todos los datos de prueba y lanzar TAMPU</span></summary>
+                <div class="empezar-cero-cuerpo">
+                    <p>Se borran <b>todos</b> los usuarios (también esta cuenta), cuartos, trabajos, solicitudes, mensajes, reseñas, recibos, constancias, la bolsa y las fotos subidas. Queda solo la cuenta de administrador que pongas aquí.</p>
+                    <p class="texto-suave"><i class="bi bi-shield-check"></i> Antes se guarda una copia de seguridad completa: si te arrepientes, la restauras desde la lista de arriba.</p>
+                    @include('partials.errores')
+                    <form action="{{ route('admin.reiniciar') }}" method="POST" class="empezar-cero-form" onsubmit="return confirm('¿Seguro? Se borra todo y quedas solo con tu nueva cuenta.')">
+                        @csrf
+                        <fieldset>
+                            <legend>Tu nueva cuenta de administrador</legend>
+                            <label>Nombre<input name="nombre" maxlength="80" required value="{{ old('nombre') }}" autocomplete="name"></label>
+                            <label>Correo<input type="email" name="email" maxlength="120" required value="{{ old('email') }}" autocomplete="email"></label>
+                            <label>DNI<input name="dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required value="{{ old('dni') }}"></label>
+                            <label>Contraseña nueva <small>(8+ caracteres, letras y números)</small><input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+                            <label>Repite la contraseña<input type="password" name="password_confirmation" minlength="8" required autocomplete="new-password"></label>
+                        </fieldset>
+                        <fieldset>
+                            <legend>Confirmar</legend>
+                            <label>Tu contraseña actual<input type="password" name="clave_actual" required autocomplete="current-password"></label>
+                            <label>Escribe <b>EMPEZAR DE CERO</b><input name="confirmar" required autocomplete="off" pattern="EMPEZAR DE CERO"></label>
+                        </fieldset>
+                        <button class="btn btn-peligro-lleno" data-cargando="Vaciando… (no cierres la página)"><i class="bi bi-stars"></i> Borrar todo y empezar de cero</button>
+                    </form>
+                </div>
+            </details>
+        </section>
+
         <form class="barra-filtros filtros-admin" method="GET">
             <select name="tipo" aria-label="Tipo de evento">
                 <option value="">Todos los eventos</option>

@@ -79,7 +79,7 @@
                 {{-- guardar esta búsqueda como alerta --}}
                 @auth
                     @if (auth()->user()->rol === 'estudiante')
-                        <form class="alerta-busqueda" action="{{ route('alertas.guardar') }}" method="POST">
+                        <form class="alerta-busqueda" id="alertaBusqueda" action="{{ route('alertas.guardar') }}" method="POST">
                             @csrf
                             @foreach (['distrito', 'precio_max', 'tipo', 'cerca_de'] as $f)
                                 @if (request()->filled($f))<input type="hidden" name="{{ $f }}" value="{{ request($f) }}">@endif

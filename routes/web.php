@@ -205,6 +205,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('documentos/{documento}', [AdminController::class, 'anularDocumento'])->name('documentos.anular');
         Route::delete('documentos/{documento}', [AdminController::class, 'eliminarDocumento'])->name('documentos.eliminar');
         Route::get('salud', [\App\Http\Controllers\SaludController::class, 'index'])->name('salud');
+        Route::post('empezar-de-cero', [\App\Http\Controllers\ReinicioController::class, 'vaciar'])->middleware('throttle:3,10')->name('reiniciar');
         Route::post('salud/aviso-prueba', [\App\Http\Controllers\SaludController::class, 'avisoPrueba'])->middleware('throttle:5,1')->name('salud.aviso');
         Route::patch('habitaciones/{habitacion}/destacar', [AdminController::class, 'destacar'])->name('destacar');
         Route::post('respaldos', [AdminController::class, 'crearRespaldo'])->middleware('throttle:5,1')->name('respaldos.crear');

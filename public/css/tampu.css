@@ -1105,3 +1105,19 @@ html.lugar-abierto, html.lugar-abierto body { overflow: hidden; }
 .llegada-hero .sobretitulo::before { background: #e8c98f !important; }
 .bolsa-categorias a.activo, .bolsa-categorias a.activo i { color: #fff !important; }
 .chips-servicios button.activo, .chips-servicios button.activo i { color: #fff !important; }
+
+/* TAMPU recién lanzado: invitación a publicar */
+.primeros { display: flex; gap: 22px; align-items: center; background: #fff; border: 1px dashed #c9b48a; border-radius: 20px; padding: 26px 28px; margin: 8px 0 18px; }
+.fondo-blanco .primeros { background: var(--marfil, #F5F3ED); }
+.primeros-icono { width: 74px; height: 74px; flex: none; border-radius: 22px; background: #f3ede0; color: #86652f; display: grid; place-items: center; font-size: 2rem; }
+.primeros-texto h3 { font-size: 1.35rem; margin: 4px 0 6px; }
+.primeros-texto p { color: #5f5f58; max-width: 620px; margin: 0 0 14px; }
+.primeros-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.empezar-cero summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.empezar-cero summary > i { color: #965c57; }
+.empezar-cero-cuerpo { margin-top: 12px; }
+.empezar-cero-form { display: grid; gap: 14px; max-width: 640px; }
+.empezar-cero-form fieldset { border: 1px solid #ebe5d9; border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.empezar-cero-form legend { font-weight: 700; font-size: .9rem; padding: 0 6px; }
+.empezar-cero-form label { display: grid; gap: 4px; font-size: .88rem; }
+@media (max-width: 640px) { .primeros { flex-direction: column; align-items: flex-start; padding: 20px; } }

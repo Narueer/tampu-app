@@ -38,6 +38,17 @@ class Acceso
 
     public static function esInstitucional(?string $email): bool
     {
-        return $email && str_ends_with(strtolower($email), '@' . strtolower(config('tampu.dominio_institucional')));
+        $dominio = strtolower((string) config('tampu.dominio_institucional'));
+        $suyo = strtolower(\Illuminate\Support\Str::after((string) $email, '@'));
+
+        return $email && str_contains($email, '@') && ($suyo === $dominio || str_ends_with($suyo, '.' . $dominio));
+    }
+
+    // texto para mostrar: "termina en .edu.pe" o "@unsaac.edu.pe"
+    public static function textoDominio(): string
+    {
+        $d = config('tampu.dominio_institucional');
+
+        return $d === 'edu.pe' ? 'de tu universidad (termina en .edu.pe)' : '@' . $d;
     }
 }

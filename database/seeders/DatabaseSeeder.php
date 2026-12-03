@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // si ya hay datos no se vuelve a llenar (en la nube se ejecuta en cada despliegue)
-        if (Usuario::exists()) {
+        if (Usuario::exists() || (app()->environment('production') && ! config('tampu.demo'))) {
             return;
         }
 

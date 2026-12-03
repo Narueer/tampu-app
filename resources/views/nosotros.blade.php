@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('titulo', 'Nosotros')
-@section('descripcion', 'Conoce TAMPU, el proyecto de estudiantes de la Universidad Continental que ayuda a quienes llegan a Cusco a encontrar cuarto seguro y trabajo.')
+@section('descripcion', 'Conoce TAMPU, la plataforma cusqueña que ayuda a los estudiantes que llegan a Cusco a encontrar cuarto seguro y trabajo que no choque con sus clases.')
 
 @section('contenido')
     @include('partials.banner', ['titulo' => 'Sobre TAMPU', 'texto' => 'Un lugar de descanso en el camino, como los tampus del Qhapaq Ñan.', 'imagen' => 'img/cusco/catedral.jpg'])
@@ -59,7 +59,7 @@
         <!-- equipo -->
         <section class="seccion pt-0">
             <div class="encabezado-seccion revelar">
-                <span class="sobretitulo">Curso Programación Web · Universidad Continental</span>
+                <span class="sobretitulo">Las personas detrás de TAMPU</span>
                 <h2>Nuestro equipo</h2>
             </div>
             <div class="row g-4">
@@ -73,7 +73,7 @@
                                 <span class="avatar-equipo">{{ mb_substr($partes[0], 0, 1) }}{{ mb_substr($partes[count($partes) - 2], 0, 1) }}</span>
                             @endif
                             <h3>{{ $nombre }}</h3>
-                            <p>Integrante del equipo</p>
+                            <p>Cofundador{{ $foto === 'olenka' ? 'a' : '' }}</p>
                         </div>
                     </div>
                 @endforeach

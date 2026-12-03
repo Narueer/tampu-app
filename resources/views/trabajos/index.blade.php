@@ -57,7 +57,11 @@
         @forelse ($trabajos as $t)
             @include('partials.trabajo')
         @empty
-            <p class="vacio">No hay ofertas con esos filtros.</p>
+            @if (request()->except('page') || \App\Models\Trabajo::publicadas()->exists())
+                <p class="vacio">No hay ofertas con esos filtros.</p>
+            @else
+                @include('partials.primeros', ['tipo' => 'trabajo'])
+            @endif
         @endforelse
         @include('partials.paginacion', ['p' => $trabajos])
     </main>

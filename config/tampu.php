@@ -5,17 +5,19 @@ return [
     'correo' => env('CONTACTO_CORREO', 'contacto@tampu.pe'),
     'whatsapp' => env('CONTACTO_WHATSAPP'),
 
-    // texto del pie de la página y de los documentos. Para quitar lo del curso, en Render pon TAMPU_CREDITO vacío
-    'credito' => env('TAMPU_CREDITO', 'Proyecto del curso Programación Web · Universidad Continental'),
+    // texto opcional al pie de la página (por ejemplo "Hecho en Cusco"). Vacío = "Cusco, Perú"
+    'credito' => env('TAMPU_CREDITO', ''),
     // clave para que cron-job.org dispare los recordatorios y las copias de seguridad (/tareas/CLAVE)
     'tareas_clave' => env('TAREAS_CLAVE', ''),
     // notificaciones en el celular (php artisan tampu:vapid las genera)
     'vapid_publica' => env('VAPID_PUBLICA'),
     'vapid_privada' => env('VAPID_PRIVADA'),
+    // datos de ejemplo (cuartos, trabajos y usuarios ficticios): en producción solo si TAMPU_DEMO=true
+    'demo' => (bool) env('TAMPU_DEMO', false),
     'pie_documentos' => env('TAMPU_PIE_DOCUMENTOS', 'TAMPU · Cuartos y trabajos para estudiantes en Cusco'),
 
-    // los correos que terminan en este dominio son de estudiantes de la universidad
-    'dominio_institucional' => env('INSTITUCION_DOMINIO', 'continental.edu.pe'),
+    // correos de universidad: cualquiera que termine en este dominio (edu.pe = todas las universidades del Perú)
+    'dominio_institucional' => env('INSTITUCION_DOMINIO', 'edu.pe'),
 
     // pedir el codigo al correo solo si de verdad se pueden mandar correos (o en local, donde se muestra en pantalla)
     'verificar_correo' => env('VERIFICAR_CORREO', env('MAIL_MAILER', 'log') !== 'log' || env('APP_ENV') === 'local'),
@@ -36,8 +38,8 @@ return [
             'nombre' => 'Microsoft',
             'id' => env('MICROSOFT_CLIENT_ID'),
             'secreto' => env('MICROSOFT_CLIENT_SECRET'),
-            'autorizar' => env('MICROSOFT_AUTH_URL', 'https://login.microsoftonline.com/' . env('MICROSOFT_TENANT', env('INSTITUCION_DOMINIO', 'continental.edu.pe')) . '/oauth2/v2.0/authorize'),
-            'token' => env('MICROSOFT_TOKEN_URL', 'https://login.microsoftonline.com/' . env('MICROSOFT_TENANT', env('INSTITUCION_DOMINIO', 'continental.edu.pe')) . '/oauth2/v2.0/token'),
+            'autorizar' => env('MICROSOFT_AUTH_URL', 'https://login.microsoftonline.com/' . env('MICROSOFT_TENANT', 'organizations') . '/oauth2/v2.0/authorize'),
+            'token' => env('MICROSOFT_TOKEN_URL', 'https://login.microsoftonline.com/' . env('MICROSOFT_TENANT', 'organizations') . '/oauth2/v2.0/token'),
             'usuario' => env('MICROSOFT_USERINFO_URL', 'https://graph.microsoft.com/oidc/userinfo'),
         ],
     ],
